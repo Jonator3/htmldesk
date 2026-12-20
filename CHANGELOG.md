@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0](https://github.com/Jonator3/htmldesk/compare/v0.0.4...v0.1.0) (2026-12-20)
+
+
+### Features
+
+* add wheel deltas to the event data ([e74188a](https://github.com/Jonator3/htmldesk/commit/e74188afa02ae8f4b17a8ddf9514f51cd5a7dc8f))
+
 ## [0.0.4](https://github.com/Jonator3/htmldesk/compare/v0.0.3...v0.0.4) (2026-12-20)
 
 
