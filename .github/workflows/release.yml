@@ -2,7 +2,12 @@ name: Release
 
 # Reads the conventional commits on main and keeps one release pull request up to date.
 # That pull request bumps the version (pyproject.toml, Cargo.toml, Cargo.lock) and writes CHANGELOG.md.
-# Merging it creates the tag (v0.1.0, ...) and a GitHub release. Nothing is pushed to main directly.
+# It is then set to merge by itself as soon as the required checks pass. The merge creates the tag
+# (v0.1.0, ...) and a GitHub release. Nothing is pushed to main directly and nothing goes to PyPI.
+#
+# Needs the repository secret RELEASE_PLEASE_TOKEN (fine-grained token: Contents and Pull requests,
+# read and write). Pull requests opened or merged with the built-in token do not start other workflows,
+# so without it the checks would never run and the merge would never trigger the tagging run.
 
 on:
   push:
@@ -20,12 +25,25 @@ concurrency:
 jobs:
   release-please:
     runs-on: ubuntu-24.04
+    env:
+      TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
     steps:
       - uses: googleapis/release-please-action@v4
+        id: rp
         with:
-          # A pull request opened with the default token does not start the Tests workflow.
-          # If "Python 3.10" is a required check, add a personal access token (repo + pull requests
-          # scope) as the secret RELEASE_PLEASE_TOKEN; it is used in preference to the default one.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # Auto-merge waits for the required status checks of the branch protection rule
+      # ("Python 3.10" and "Conventional commits"). Without such a rule it would merge at once.
+      - name: Merge the release pull request when the checks pass
+        if: ${{ steps.rp.outputs.prs_created == 'true' && env.TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          PR_NUMBER: ${{ fromJSON(steps.rp.outputs.pr).number }}
+        run: gh pr merge "$PR_NUMBER" --repo "${{ github.repository }}" --auto --squash
+
+      - name: Auto-merge skipped
+        if: ${{ steps.rp.outputs.prs_created == 'true' && env.TOKEN == '' }}
+        run: echo "::warning::RELEASE_PLEASE_TOKEN is not set, so the release pull request has to be merged by hand."
