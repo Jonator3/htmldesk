@@ -3,20 +3,21 @@
 import os
 import weakref
 from pathlib import Path
+from typing import Any
 
 from . import _native
 
 #: Variables every template can use (``htmldesk.globals``).
-template_globals = {}
+template_globals: dict[str, Any] = {}
 
 #: All windows that have not been closed (weak: closing or dropping a window removes it).
-windows = weakref.WeakSet()
+windows: weakref.WeakSet[Any] = weakref.WeakSet()
 
 #: Global stylesheets in order: ("file", path) or ("css", text).
-stylesheets = []
+stylesheets: list[tuple[str, Any]] = []
 
 #: Listeners for app-wide events (``htmldesk.add_event_listener``): (type, callback, once).
-listeners = []
+listeners: list[tuple[Any, Any, bool]] = []
 
 app_id = None
 _dev = os.environ.get("HTMLDESK_DEV", "").lower() in ("1", "true", "yes", "on")

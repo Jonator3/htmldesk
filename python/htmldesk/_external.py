@@ -36,7 +36,7 @@ BUILTIN_TRUSTED = ("localhost", "127.0.0.1")
 _LABEL = r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
 _DOMAIN = re.compile(rf"^(?:\*\.)?{_LABEL}(?:\.{_LABEL})*$")
 
-_loaded = {}          # url -> data: URL of images the user allowed (small, app-wide)
+_loaded: dict[str, str] = {}          # url -> data: URL of images the user allowed (small, app-wide)
 _CACHE_SIZE = 32
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
 _ATTR = re.compile(r"""([^\s=/>"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")

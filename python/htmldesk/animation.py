@@ -40,6 +40,7 @@ import math
 import re
 import sys
 import traceback
+from typing import Any
 
 from . import _aio, _native
 from .style import Style, _num
@@ -361,7 +362,7 @@ def _part_value(value, name):
 # ---------------------------------------------------------------------------------------------
 
 _ids = itertools.count(1)
-_runs = {}  # run id -> the playing top-level animation
+_runs: dict[int, Any] = {}  # run id -> the playing top-level animation
 
 
 def _poll():

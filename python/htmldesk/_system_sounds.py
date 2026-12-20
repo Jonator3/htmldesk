@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+from typing import Any
 
 from . import _app, _native
 
@@ -103,7 +104,7 @@ def _desktop():
     return os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
 
 
-_cache = {}
+_cache: dict[str, tuple[float, Any]] = {}
 
 
 def _settings():

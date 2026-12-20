@@ -12,7 +12,7 @@ from ._events import EventType
 _system = None
 
 
-_detected = []
+_detected: list[str | None] = []
 
 
 def _detect_system():
