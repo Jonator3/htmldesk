@@ -49,6 +49,7 @@ Clicks on a disabled control never reach listeners.
 | `type`, `target`, `current_target` | event type, element hit, element the listener is on (or matched) |
 | `key`, `code`, `repeat` | keyboard events |
 | `button`, `client_x`, `client_y` | mouse events |
+| `delta_x`, `delta_y` | `WHEEL`: how far the wheel turned, in pixels (a wheel notch is a "line" of 20 pixels), positive = down / right like `deltaY` in a browser; also `client_x`, `client_y` and the modifier keys. A trackpad reports its own pixel amounts. `None` on other events |
 | `shift_key`, `ctrl_key`, `alt_key`, `meta_key` | modifier keys |
 | `value` | the control's text for `INPUT` / `CHANGE` |
 | `form_data` | for `SUBMIT`: dict of typed values: text `str`, checkbox `bool` (or its `value`), number/range `float`, repeated names `list`, file `pathlib.Path` |

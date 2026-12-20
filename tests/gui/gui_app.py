@@ -147,6 +147,10 @@ class Main(Window):
     def chk_change(self, e):
         out("CHANGE chk")
 
+    @on(EventType.WHEEL, "scroller")
+    def wheeled(self, e):
+        out("WHEEL", e.delta_x, e.delta_y, e.client_x is not None, e.shift_key)
+
     @on(EventType.SCROLL, "scroller")
     def scrolled(self, e):
         out("SCROLL")

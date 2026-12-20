@@ -1076,6 +1076,11 @@ pub struct PyEvent {
     client_y: Option<f32>,
     #[pyo3(get)]
     button: Option<u8>,
+    /// `WHEEL` events: how far the wheel turned, in pixels. Positive is down / right.
+    #[pyo3(get)]
+    delta_x: Option<f64>,
+    #[pyo3(get)]
+    delta_y: Option<f64>,
     #[pyo3(get)]
     key: Option<String>,
     #[pyo3(get)]
@@ -1144,6 +1149,8 @@ struct EventData {
     client_x: Option<f32>,
     client_y: Option<f32>,
     button: Option<u8>,
+    delta_x: Option<f64>,
+    delta_y: Option<f64>,
     key: Option<String>,
     code: Option<String>,
     value: Option<String>,
@@ -1224,6 +1231,8 @@ fn fire(
                     client_x: data.client_x,
                     client_y: data.client_y,
                     button: data.button,
+                    delta_x: data.delta_x,
+                    delta_y: data.delta_y,
                     key: data.key.clone(),
                     code: data.code.clone(),
                     value: data.value.clone(),
@@ -1292,6 +1301,16 @@ pub fn dispatch(
             data.client_y = Some(p.coords.client_y);
             data.button = Some(p.button as u8);
             data.set_modifiers(p.mods);
+        }
+        DomEventData::Wheel(w) => {
+            // Like a browser's `deltaX`/`deltaY`: pixels, positive = down / right. Blitz (winit)
+            // counts positive as up / left, and a line is 20 pixels (as when it scrolls itself).
+            let (x, y) = w.delta.to_pixels(20.0);
+            data.delta_x = Some(0.0 - x);
+            data.delta_y = Some(0.0 - y);
+            data.client_x = Some(w.coords.client_x);
+            data.client_y = Some(w.coords.client_y);
+            data.set_modifiers(w.mods);
         }
         DomEventData::KeyDown(k) | DomEventData::KeyUp(k) => {
             data.key = Some(k.key.to_string());

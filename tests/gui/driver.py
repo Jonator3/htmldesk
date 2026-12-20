@@ -180,7 +180,11 @@ try:
         tool("mousemove", "100", "290")
         time.sleep(0.2)
         tool("click", "5")
+        check("WHEEL has delta_y > 0 (down) in pixels, delta_x 0", expect("WHEEL") == "WHEEL 0.0 20.0 True False")
         check("SCROLL fires when the wheel scrolls a container", expect("SCROLL") == "SCROLL")
+        tool("click", "4")
+        check("WHEEL has delta_y < 0 when turned up", expect("WHEEL") == "WHEEL 0.0 -20.0 True False")
+        expect("SCROLL")
 
         # forms
         click(510, 414)
