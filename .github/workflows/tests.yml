@@ -48,7 +48,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install "maturin>=1.9,<2" pillow     # pillow: one test builds an icon image
+          .venv/bin/pip install "maturin>=1.9,<2"
           .venv/bin/maturin develop --locked                 # debug build is enough for the headless tests
 
       - name: Run the tests
