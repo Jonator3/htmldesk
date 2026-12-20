@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.4](https://github.com/Jonator3/htmldesk/compare/v0.0.3...v0.0.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* make the icon test independent of Pillow ([9026488](https://github.com/Jonator3/htmldesk/commit/90264887373a893a74284aeec6c76ff44d4248d3))
+
 ## [0.0.3](https://github.com/Jonator3/htmldesk/compare/v0.0.2...v0.0.3) (2026-12-20)
 
 
