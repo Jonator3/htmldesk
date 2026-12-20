@@ -1,0 +1,81 @@
+# Events
+
+## `@on`
+
+```python
+@on(EventType.CLICK, "save")                      # the element with id="save"
+def save(self, e): ...
+
+@on([EventType.INPUT, EventType.CHANGE], "name")  # several event types
+@on(EventType.CLICK, selector=".row")             # a CSS selector, also matches elements added later
+@on(EventType.CLICK, "tab", once=True)            # only the first time
+@on(EventType.CLICK, "help", optional=True)       # skip silently on pages without #help
+```
+
+- Exactly one of an id or `selector=`. A missing id raises `KeyError` when the window is created.
+- Handlers may be plain functions or `async def` ([below](#async-handlers)).
+- In a selector handler `e.current_target` is the matched element, `e.target` the exact element hit.
+- `@on` works on `Window` subclasses and on [`Frame`](frames.md#controllers) subclasses. For other objects:
+  `htmldesk.bind(obj, view)`.
+
+## Without decorators
+
+```python
+element.add_event_listener(EventType.CLICK, callback, once=False)
+element.remove_event_listener(EventType.CLICK, callback)
+window.add_event_listener([EventType.KEY_DOWN], callback)     # whole window (events bubble up to it)
+```
+
+Events bubble from the target up through its ancestors, like in a browser; `e.stop_propagation()` and
+`e.stop_immediate_propagation()` work. `FOCUS` and `BLUR` do not bubble: listen on the element itself.
+Clicks on a disabled control never reach listeners.
+
+## Event types
+
+| Group | Types |
+|---|---|
+| Mouse | `CLICK`, `DOUBLE_CLICK`, `CONTEXT_MENU`, `MOUSE_DOWN`, `MOUSE_UP`, `MOUSE_MOVE`, `MOUSE_ENTER`, `MOUSE_LEAVE`, `WHEEL` |
+| Keyboard | `KEY_DOWN`, `KEY_UP` |
+| Forms | `INPUT`, `CHANGE`, `SUBMIT`, `FOCUS`, `BLUR` |
+| Drag and drop | `DRAG_ENTER`, `DRAG_OVER`, `DRAG_LEAVE`, `DROP` |
+| Page | `SCROLL`, `RESIZE` (accepted, but Blitz never sends it yet) |
+| Window | `CLOSE_REQUESTED` (`e.prevent_default()` keeps it open) |
+| App (listen on a window, or module-level `htmldesk.add_event_listener`) | `THEME_CHANGED`, `SETTING_CHANGED`, `NAVIGATED`, `MARKDOWN_CHANGED`, `LINK_CLICKED` |
+
+## The `Event` object
+
+| Field | Meaning |
+|---|---|
+| `type`, `target`, `current_target` | event type, element hit, element the listener is on (or matched) |
+| `key`, `code`, `repeat` | keyboard events |
+| `button`, `client_x`, `client_y` | mouse events |
+| `shift_key`, `ctrl_key`, `alt_key`, `meta_key` | modifier keys |
+| `value` | the control's text for `INPUT` / `CHANGE` |
+| `form_data` | for `SUBMIT`: dict of typed values: text `str`, checkbox `bool` (or its `value`), number/range `float`, repeated names `list`, file `pathlib.Path` |
+| `files`, `text`, `data_types` | drag and drop; `files` is a list of `pathlib.Path`, filled from `DROP` on |
+| `prevent_default()` | cancel the default action (for example keep a window open) |
+
+A `DROP` listener on an element (or an ancestor) makes it accept drops. Submitting a form never navigates.
+
+App events have an `AppEvent` object: `THEME_CHANGED` has `theme`; `SETTING_CHANGED` has `key`, `value`;
+`NAVIGATED` is described in [Nested views](frames.md#the-navigated-event). `MARKDOWN_CHANGED` is described in [Markdown](markdown.md#task-lists), `LINK_CLICKED` in [Markdown](markdown.md#links-between-documents).
+
+## Async handlers
+
+```python
+@on(EventType.CLICK, "load")
+async def load(self, e):
+    self["status"].inner_text = "loading..."
+    data = await fetch()                       # your own coroutine; the window stays responsive
+    self["status"].inner_text = f"{len(data)} rows"
+```
+
+asyncio runs inside the window loop, so no separate loop is needed. `htmldesk.create_task(coro)` starts a
+background task; `htmldesk.call_soon_threadsafe(fn)` lets other threads schedule work on the UI thread.
+**Never touch elements from another thread directly.** A handler that blocks (a long `time.sleep`, a slow
+request) freezes the window: use `await asyncio.sleep(...)` or run blocking work in a thread and report back
+with `call_soon_threadsafe`.
+
+Uncaught exceptions in a handler are printed with their traceback; the app keeps running.
+
+Next: [Elements and styles](elements.md).

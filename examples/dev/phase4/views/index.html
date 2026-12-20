@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    .layout { display: flex; height: 100%; gap: 12px; }
+    .layout > iframe, .layout > .column { min-height: 0; }
+    .column { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    #crumb { color: var(--muted); }
+    .htmldesk-frame[name=side]    { width: 170px; border-right: 1px solid var(--border); }
+    .htmldesk-frame[name=content] { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <iframe name="side" src="nav.html"></iframe>
+    <div class="column">
+      <div class="toolbar">
+        <button id="back">&larr; Back</button>
+        <button id="forward">Forward &rarr;</button>
+        <span id="crumb">home.html</span>
+      </div>
+      <iframe name="content" src="home.html"></iframe>
+    </div>
+  </div>
+</body>
+</html>

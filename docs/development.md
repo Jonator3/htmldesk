@@ -1,0 +1,57 @@
+# Development and testing
+
+## Dev mode
+
+```python
+htmldesk.run(dev=True)        # or htmldesk.set_dev(True) earlier, or HTMLDESK_DEV=1
+```
+
+It prints warnings (never raises) for: `<script>` tags, `on...=` attributes, the same `id` used twice in a
+page or in two views, and blocked outside addresses (`http:` and other non-local URLs). Call
+`set_dev(True)` before creating windows to also check their first pages. `htmldesk.is_dev()` tells whether dev mode is on.
+
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `HTMLDESK_DEV=1` | dev mode |
+| `HTMLDESK_AUDIO=null` | silent audio device |
+| `HTMLDESK_SOUND_THEME`, `HTMLDESK_SOUND_DIRS`, `HTMLDESK_SOUND_EVENTS=0` | [system sounds](sound.md#troubleshooting) |
+| `HTMLDESK_AA`, `HTMLDESK_PRESENT` | experimental rendering switches; they will be removed |
+
+## Debug helpers
+
+`htmldesk.active_renderer()` names the renderer in use. `htmldesk.frame_log()` returns the frames drawn since
+the last call as `(gap_ms, draw_ms)` pairs. `examples/dev/benchmark/bench.py` measures DOM and drawing speed.
+
+## Development examples
+
+`examples/dev/` holds the programs used to develop and check each phase: `phase0` (events, text input), `phase2` (windows, dialogs, forms, async), `phase3` (DOM API, styles, sound), `phase4` (nested views), `phase5` (markdown), `phase6` (animations), `dragdrop_svg` (SVG and drops) and `benchmark`. The learning examples are `examples/first_app/` (the [first program](first-program.md)) `examples/navigation/` ([nested views](frames.md#example-walkthrough)), `examples/markdown/` ([markdown](markdown.md)) and `examples/animation/` ([images and animation](animation-images.md), [animations](animation.md)).
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v       # headless: API, @on, dialogs, async, docs
+python -m unittest tests.test_docs            # only the documentation checks
+tests/gui/run.sh                              # real windows in a virtual display
+```
+
+`tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`
+(`sudo pacman -S xorg-server-xvfb xdotool python-xlib`). It clicks and types into real windows and checks
+what reaches Python.
+
+Type stubs for the native classes are in `python/htmldesk/_native.pyi`; the package ships `py.typed`.
+
+## Commit messages
+
+Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+`<type>[optional scope][!]: <description>`, then an optional body and footers. Types: `feat`, `fix`, `docs`,
+`style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. A breaking change gets a `!` after the
+type or scope, or a `BREAKING CHANGE:` footer. Example: `feat(animation): add pause and resume`.
+
+## Writing and updating docs
+
+Docs live in `docs/` as linked Markdown files. When you change behaviour, edit the matching page in the same
+change; list new pages in [index](index.md); update the [roadmap](roadmap.md). `tests/test_docs.py` fails
+on broken links, broken `#anchors`, pages missing from the index, and a first-program example that no
+longer works.

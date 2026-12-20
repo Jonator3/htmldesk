@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Animations</title>
+  <style>
+    h1 { margin: 0 0 4px; }
+    .intro { color: var(--muted); margin: 0 0 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .card h3 { margin: 0 0 8px; }
+    .wide { grid-column: 1 / 3; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .stage { position: relative; height: 96px; background: var(--bg); border: 1px solid var(--border);
+             border-radius: 6px; overflow: hidden; }
+    .box { position: absolute; left: 24px; top: 24px; width: 48px; height: 48px; border-radius: 8px;
+           background: var(--accent); }
+    .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+    .lane { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .lane span { width: 150px; font-size: 12px; color: var(--muted); }
+    .track { flex: 1; height: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+             position: relative; }
+    .dot { position: absolute; top: 0; left: 0; width: 12px; height: 12px; border-radius: 6px; background: var(--accent); }
+    .tiles { display: flex; gap: 8px; margin-top: 8px; }
+    .tile { flex: 1; height: 40px; border-radius: 6px; background: var(--accent); }
+    #status { min-height: 20px; margin: 8px 0 0; }
+    .spinner { display: flex; gap: 6px; margin: 16px 0 8px; }
+    .spinner i { width: 14px; height: 14px; border-radius: 7px; background: var(--accent); }
+    #long { left: 0; }
+  </style>
+</head>
+<body>
+  <h1>Animations</h1>
+  <p class="intro">Every effect below is one call to <code>htmldesk.animate()</code> or one of its helpers. The page has no
+     JavaScript, no CSS animation and no transitions.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Presets</h3>
+      <div class="stage"><div class="box" id="p-box"></div></div>
+      <div class="row">
+        <button class="preset" data-do="fade_in">fade in</button>
+        <button class="preset" data-do="fade_out">fade out</button>
+        <button class="preset" data-do="slide_in">slide in</button>
+        <button class="preset" data-do="slide_out">slide out</button>
+        <button class="preset" data-do="pop">pop</button>
+        <button class="preset" data-do="shake">shake</button>
+        <button class="preset" data-do="pulse">pulse</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Several properties at once</h3>
+      <div class="stage"><div class="box" id="m-box"></div></div>
+      <div class="row">
+        <button id="morph">Morph</button>
+        <button id="morph-back">Back</button>
+        <button id="colors">Colours</button>
+      </div>
+      <p class="note">position, size, radius, rotation and colour in one call</p>
+    </div>
+
+    <div class="card wide">
+      <h3>Easings: eight bars start together</h3>
+      <div id="lanes"></div>
+      <div class="row"><button id="race">Start</button></div>
+    </div>
+
+    <div class="card">
+      <h3>Sequence, wait and call</h3>
+      <div class="tiles"><div class="tile" id="t1"></div><div class="tile" id="t2"></div><div class="tile" id="t3"></div></div>
+      <div class="row">
+        <button id="seq">Play sequence</button>
+        <button id="stagger">Stagger</button>
+        <button id="await">Await in a handler</button>
+      </div>
+      <p id="status" class="note">&nbsp;</p>
+    </div>
+
+    <div class="card">
+      <h3>Repeat, alternate, cancel, finish</h3>
+      <div class="spinner"><i id="s1"></i><i id="s2"></i><i id="s3"></i></div>
+      <div class="track" style="margin-top: 12px"><div class="dot" id="long"></div></div>
+      <div class="row">
+        <button id="spin">Start / stop spinner</button>
+        <button id="long-start">Slide 5 s</button>
+        <button id="long-cancel">Cancel</button>
+        <button id="long-finish">Finish</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

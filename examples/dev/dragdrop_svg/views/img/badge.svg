@@ -1,0 +1,105 @@
+<svg viewBox="0 0 256 256" width="256" height="256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="blend0" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="226" y2="236">
+      <stop offset="0" stop-color="#7f5af0"/>
+      <stop offset="1" stop-color="#2cb1bc"/>
+    </linearGradient>
+    <linearGradient id="blend1" gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="196" y2="196">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d7e3ff"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path fill="url(#blend0)" fill-rule="evenodd" d="
+        M 128 8
+        A 120 120 0 0 1 248 128
+        A 120 120 0 0 1 128 248
+        A 120 120 0 0 1 8 128
+        A 120 120 0 0 1 128 8
+        Z"/>
+    <path fill="#ffffff" fill-rule="evenodd" fill-opacity="0.5333" d="
+        M 128 20
+        A 108 108 0 0 0 20 128
+        A 108 108 0 0 0 128 236
+        A 108 108 0 0 0 236 128
+        A 108 108 0 0 0 128 20
+        Z
+        M 128 26
+        A 102 102 0 0 1 230 128
+        A 102 102 0 0 1 128 230
+        A 102 102 0 0 1 26 128
+        A 102 102 0 0 1 128 26
+        Z"/>
+    <path fill="url(#blend1)" fill-rule="evenodd" d="
+        M 119.85 50.43
+        L 113.43 67.32
+        L 110.28 68.17
+        L 96.27 56.74
+        L 82.15 64.9
+        L 85.05 82.74
+        L 82.74 85.05
+        L 64.9 82.15
+        L 56.74 96.27
+        L 68.17 110.28
+        L 67.32 113.43
+        L 50.43 119.85
+        L 50.43 136.15
+        L 67.32 142.57
+        L 68.17 145.72
+        L 56.74 159.73
+        L 64.9 173.85
+        L 82.74 170.95
+        L 85.05 173.26
+        L 82.15 191.1
+        L 96.27 199.26
+        L 110.28 187.83
+        L 113.43 188.68
+        L 119.85 205.57
+        L 136.15 205.57
+        L 142.57 188.68
+        L 145.72 187.83
+        L 159.73 199.26
+        L 173.85 191.1
+        L 170.95 173.26
+        L 173.26 170.95
+        L 191.1 173.85
+        L 199.26 159.73
+        L 187.83 145.72
+        L 188.68 142.57
+        L 205.57 136.15
+        L 205.57 119.85
+        L 188.68 113.43
+        L 187.83 110.28
+        L 199.26 96.27
+        L 191.1 82.15
+        L 173.26 85.05
+        L 170.95 82.74
+        L 173.85 64.9
+        L 159.73 56.74
+        L 145.72 68.17
+        L 142.57 67.32
+        L 136.15 50.43
+        Z
+        M 128 100
+        A 28 28 0 0 1 156 128
+        A 28 28 0 0 1 128 156
+        A 28 28 0 0 1 100 128
+        A 28 28 0 0 1 128 100
+        Z"/>
+    <path fill="#fffbe6" fill-rule="evenodd" d="
+        M 128 106
+        L 133.66 122.34
+        L 150 128
+        L 133.66 133.66
+        L 128 150
+        L 122.34 133.66
+        L 106 128
+        L 122.34 122.34
+        Z"/>
+    <path fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-opacity="0.8" d="
+        M 128 62
+        A 60 60 0 0 0 70 110
+        L 128 62
+        Z"/>
+  </g>
+</svg>

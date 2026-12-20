@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ title }}</title>
+  <style>
+    form { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type=text] { flex: 1; }
+    li.done { text-decoration: line-through; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <form id="add-form">
+    <input type="text" id="text" name="text" placeholder="New task">
+    <button type="submit">Add</button>
+  </form>
+  <ul id="tasks">
+    {% for task in tasks %}<li>{{ task }}</li>{% endfor %}
+  </ul>
+  <p id="status">{{ tasks | length }} tasks</p>
+  <button id="quit">Quit</button>
+</body>
+</html>

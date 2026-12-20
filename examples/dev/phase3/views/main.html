@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>htmldesk phase 3 demo</title>
+<style>
+  body { margin: 0; padding: 14px 18px 30px; font-size: 14px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  .sub { color: var(--muted, #888); margin-bottom: 12px; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 0 0 12px; background: var(--surface); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  .out { font-family: "Noto Sans Mono", monospace; font-size: 12px; padding: 5px 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); margin-top: 6px; white-space: pre-wrap; }
+  #swatch { width: 80px; height: 40px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; }
+  #swatch.round { border-radius: 20px; }
+  #swatch.big { width: 160px; height: 60px; }
+  #swatch.shadow { border: 3px solid var(--fg); }
+  #track { width: 300px; background: var(--bg); border: 1px dashed var(--border); padding: 6px 0; }
+  #bar { height: 18px; background: var(--accent); border-radius: 3px; }
+  #items li { cursor: pointer; padding: 3px 8px; border-radius: 4px; }
+  #items li.selected { background: var(--accent); color: white; }
+  #items li.fresh { font-style: italic; }
+  .sys { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+  .sys button { text-align: left; }
+  .sys button.missing { opacity: 0.5; }
+  .ok { color: #2da44e; } .bad { color: #d1242f; }
+  input[type=text] { padding: 5px 8px; width: 150px; }
+</style>
+</head>
+<body>
+  <h1>Phase 3: element API, styles and sound</h1>
+  <div class="sub">Everything below is driven from Python (app.py). No JavaScript.</div>
+
+  <div class="card">
+    <h2>1. class_list</h2>
+    <div class="row">
+      <div id="swatch">swatch</div>
+      <button id="cls-round">toggle round</button>
+      <button id="cls-big">toggle big</button>
+      <button id="cls-shadow">toggle border</button>
+      <button id="cls-swap">replace big with round</button>
+    </div>
+    <div class="out" id="cls-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Style, units and calc()</h2>
+    <div class="sub">The grey box is 300 px wide. The bar's width is set from Python and measured after layout.</div>
+    <div id="track"><div id="bar"></div></div>
+    <div class="row">
+      <button id="w-1">percent(50)</button>
+      <button id="w-2">percent(50) - pixel(10)</button>
+      <button id="w-3">percent(5) + pixel(5)</button>
+      <button id="w-4">(percent(100) - pixel(20)) / 2</button>
+      <button id="w-5">pixel(120) * 2</button>
+      <button id="w-bad">set an invalid style</button>
+      <button id="w-clear">clear the style</button>
+    </div>
+    <div class="out" id="style-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Tree: create, move, remove, replace, clone</h2>
+    <div class="sub">Click an item to select it.</div>
+    <ul id="items"><li id="i1">first</li><li id="i2">second</li><li id="i3">third</li></ul>
+    <div class="row">
+      <button id="t-add">append new</button>
+      <button id="t-top">insert at top</button>
+      <button id="t-up">move up</button>
+      <button id="t-down">move down</button>
+      <button id="t-clone">clone</button>
+      <button id="t-replace">replace</button>
+      <button id="t-remove">remove</button>
+      <button id="t-restore">put removed back</button>
+    </div>
+    <div class="out" id="tree-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Focus and disabled</h2>
+    <div class="row">
+      <input type="text" id="f1" placeholder="first field">
+      <input type="text" id="f2" placeholder="second field">
+      <button id="f-1">focus first</button>
+      <button id="f-2">focus second</button>
+      <button id="f-blur">blur</button>
+      <button id="f-save">Save</button>
+      <button id="f-toggle">disable / enable Save</button>
+    </div>
+    <div class="out" id="focus-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. App sounds</h2>
+    <div class="row">
+      <button id="s-click">click</button>
+      <button id="s-chime">chime and tell me when done</button>
+      <button id="s-loop">play loop</button>
+      <button id="s-pause">pause</button>
+      <button id="s-stop">stop</button>
+      <button id="s-down">master volume -</button>
+      <button id="s-up">master volume +</button>
+    </div>
+    <div class="out" id="sound-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>6. System sounds (the desktop's own)</h2>
+    <div class="out" id="sys-info"></div>
+    <div class="sys" id="sys"></div>
+    <div class="row">
+      <button id="d-warn">Warning dialog</button>
+      <button id="d-err">Error dialog</button>
+      <button id="d-quiet">Silent dialog</button>
+      <button id="d-default">Default dialog (question sound)</button>
+    </div>
+    <div class="out" id="dialog-out"></div>
+  </div>
+</body>
+</html>

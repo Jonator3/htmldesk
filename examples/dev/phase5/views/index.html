@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Markdown</title>
+  <style>
+    html { overflow: hidden; }
+    .layout { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .toolbar .grow { flex: 1; }
+    .toolbar a { padding: 5px 10px; border-radius: 6px; text-decoration: none; }
+    .toolbar a:hover { background: var(--hover); }
+    .htmldesk-frame[name=main] { flex: 1; min-height: 0; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="toolbar">
+      <!-- links choose what the frame shows; every page is mostly markdown -->
+      <a href="about.html" target="main">About</a>
+      <a href="editor.html" target="main">Live editor</a>
+      <span class="grow"></span>
+      <button id="dialog">Markdown dialog</button>
+      <button id="theme">Dark</button>
+    </div>
+    <iframe name="main" src="about.html"></iframe>
+  </div>
+</body>
+</html>

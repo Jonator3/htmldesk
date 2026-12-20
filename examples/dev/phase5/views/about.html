@@ -1,0 +1,27 @@
+<!-- Markdown in a view: the template runs first (double braces work), then the text is un-indented and rendered. -->
+<md class="intro" id="intro">
+      ## Markdown in htmldesk ({{ version }})
+
+      Write markdown straight into a view with an `<md>` tag: **bold**, *italic*, ~~strikethrough~~,
+      `inline code`, [a link to another view](other.html) and autolinks like https://example.org.
+
+      | Feature | Where |
+      |---|:---:|
+      | Tables, task lists, footnotes[^1] | GitHub flavour |
+      | Highlighted code | `syntect` |
+
+      > [!TIP]
+      > Alerts like this one use the `> [!TIP]` syntax. Others: NOTE, IMPORTANT, WARNING, CAUTION.
+
+      ```python
+      @on(EventType.CLICK, "save")
+      def save(self, e):
+          self["status"].markdown = "**Saved** at `12:00`"
+      ```
+
+      - [x] headings, lists, quotes
+      - [x] code with colours in light and dark
+      - [ ] your own text below
+
+      [^1]: Footnotes collect at the bottom.
+</md>

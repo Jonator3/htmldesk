@@ -1,0 +1,75 @@
+[package]
+name = "htmldesk"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.96"
+description = "htmldesk alpha"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Jonator3/htmldesk"
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Python bindings (abi3: one wheel works for Python 3.10 - 3.14+)
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+
+# Blitz: HTML/CSS engine (no JavaScript engine in here)
+# default features carry fonts (system-fonts), SVG (svg), woff; floats adds CSS float
+blitz-dom = { version = "=0.3.0-beta.8", features = ["floats", "scrollbars"] }
+blitz-html = { version = "=0.3.0-beta.8", default-features = false }
+# blitz-shell pulls blitz-paint in without default features; "svg" is what actually draws SVG
+blitz-paint = { version = "=0.3.0-beta.8", features = ["svg", "scrollbars"] }
+blitz-shell = { version = "=0.3.0-beta.8" }
+blitz-traits = { version = "=0.3.0-beta.8", default-features = false }
+
+# Renderers: Vulkan (via wgpu) and CPU fallback
+anyrender = "0.16.0"
+anyrender_vello = "0.17.0"
+vello = { version = "0.12.1", features = ["wgpu"] }  # for AaConfig (antialiasing mode)
+anyrender_vello_cpu = { version = "0.20.0", features = ["softbuffer_window_renderer"] }
+
+# Vulkan probe for renderer="auto"
+wgpu = "30"
+kurbo = "0.13"
+peniko = "0.6"
+pollster = "0.4"
+keyboard-types = { version = "0.8", default-features = false }  # modifier keys on events
+
+# Templates (Jinja2-compatible); "loader" lets us read templates from the views folder only
+minijinja = { version = "2", features = ["loader"] }
+# Fonts: our own font collection (bundled Noto + system fonts)
+parley = { version = "0.14", default-features = false }
+# Window icons: PNG, and SVG drawn to pixels
+data-url = "0.3"   # data: URLs in CSS and img src
+image = { version = "0.25", default-features = false, features = ["png"] }
+resvg = { version = "0.51", default-features = false }
+
+# Window attributes (title, size); must match blitz-shell's winit version
+winit-core = "=0.31.0-beta.5"
+dpi = "0.1.2"
+style_dom = { package = "stylo_dom", version = "0.26" }   # ElementState (checkbox state changes)
+style = { package = "stylo", version = "0.26" }           # check inline-style values with Blitz's own CSS parser
+cssparser = "0.38"
+style_traits = { package = "stylo_traits", version = "0.26" }
+selectors = "0.44"
+url = "2"
+# Sound (Phase 3): playback through ALSA (PipeWire / PulseAudio accept it); Vorbis, WAV, FLAC, MP3
+rodio = { version = "0.23", default-features = false, features = ["playback", "vorbis", "wav", "flac", "mp3"] }
+# Markdown (Phase 5): GitHub-flavoured markdown, and code highlighting with the pure-Rust regex engine
+comrak = { version = "1.4", default-features = false, features = ["syntect"] }
+syntect = { version = "5", default-features = false, features = ["default-syntaxes", "default-themes", "html", "regex-fancy"] }
+winit-wayland = { version = "=0.31.0-beta.5", default-features = false }   # app id
+winit-x11 = { version = "=0.31.0-beta.5", default-features = false }       # window class
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+# Local copy of anyrender_vello 0.17.0 with one change: the present mode defaults to Mailbox
+# (else no-vsync) because vsync made window resizing lag; HTMLDESK_PRESENT overrides it.
+[patch.crates-io]
+anyrender_vello = { path = "vendor/anyrender_vello" }
+# Local copy with one patch: overlay scroll thumbs for <textarea> (see "htmldesk patch" in the source)
+blitz-dom = { path = "vendor/blitz-dom" }

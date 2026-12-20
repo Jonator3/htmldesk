@@ -1,0 +1,29 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "htmldesk"
+version = "0.0.1"
+description = "htmldesk alpha"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.md"]
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+]
+
+[project.urls]
+Source = "https://github.com/Jonator3/htmldesk"
+Documentation = "https://github.com/Jonator3/htmldesk/blob/main/docs/index.md"
+Issues = "https://github.com/Jonator3/htmldesk/issues"
+
+[tool.maturin]
+python-source = "python"
+module-name = "htmldesk._native"
+features = ["pyo3/extension-module"]
+# Cargo patches (see Cargo.toml) are not path dependencies, so maturin does not pack them by itself.
+include = [{ path = "vendor/**/*", format = "sdist" }]

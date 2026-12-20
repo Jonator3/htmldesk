@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><style>
+  body { margin: 0; font-size: 16px; }
+  a { position: absolute; }
+  button { position: absolute; font-size: 16px; width: 100px; height: 40px; }
+  #l-set { left: 20px; top: 10px; }
+  #l-top { left: 120px; top: 10px; }
+  #l-blank { left: 220px; top: 10px; }
+  #page-btn { left: 20px; top: 300px; }
+  #nav-btn { left: 150px; top: 300px; }
+  #back-btn { left: 280px; top: 300px; }
+  #src-btn { left: 410px; top: 300px; }
+  #fwd-btn { left: 540px; top: 300px; }
+</style></head><body>
+<a id="l-set" href="settings.html" target="main">Settings</a>
+<a id="l-top" href="other.html" target="_top">Whole</a>
+<a id="l-blank" href="other.html" target="_blank">Blank</a>
+<iframe name="main" src="home.html" style="position:absolute;left:20px;top:60px;width:400px;height:200px;border:1px solid gray"></iframe>
+<iframe name="side" src="side.html" style="position:absolute;left:450px;top:60px;width:300px;height:200px;border:1px solid gray"></iframe>
+<button id="page-btn">page</button>
+<button id="nav-btn">navigate</button>
+<button id="back-btn">back</button>
+<button id="src-btn">src</button>
+<button id="fwd-btn">forward</button>
+</body></html>

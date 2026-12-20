@@ -1,0 +1,39 @@
+# Roadmap and known limits
+
+Status as of 2026-12-20.
+
+## Implemented
+
+| Phase | Contents | Page |
+|---|---|---|
+| 0 | Blitz window, events, text input | [Concepts](concepts.md) |
+| 1 | Templates, local-only loader, themes, settings, window options, dev mode | [Views](templates.md), [Themes](themes-settings.md) |
+| 2 | `Window`, `Dialog`, `@on`, async handlers, forms, drag and drop | [Windows](windows.md), [Events](events.md) |
+| 3 | DOM API, `Style` and units, sound and system sounds | [Elements](elements.md), [Sound](sound.md) |
+| 4 | `<iframe>` views, links with `target`, `navigate`/`back`/`forward`, controllers | [Nested views](frames.md) |
+| 5 | `<md>` tag, `element.markdown`, `Dialog(markdown=True)` | [Markdown](markdown.md) |
+| 6 | `animate()`, easings, sequences, parallel groups, presets (fade, slide, pop, shake, pulse) | [Animations](animation.md) |
+
+## Planned
+
+| Phase | Contents |
+|---|---|
+| 7 | Tray icon and menu (next) |
+| 8 | System notifications (desktop pop-ups with actions, answered in Python) |
+
+Separate from the phases, before a public release: polish (dev tools such as hot reload and an inspector, more
+docs and tests), claiming the `htmldesk` name on PyPI, and Linux wheels.
+
+Not available today: markdown emoji, math and mermaid, pause/resume of animations, tray icons, system notifications.
+
+## Known limits
+
+- Linux only; tested on Arch with KDE (Wayland). GNOME sound behaviour is unverified.
+- Blitz is a 0.3 beta: no real `<select>`; `EventType.RESIZE` is accepted but never sent.
+- A CSS `background-image` that is an SVG is drawn once and not tiled.
+- `<iframe>` elements are parts of one page (shared CSS; not loaded from `inner_html`); frames have no default
+  300x150 size.
+- Links and forms do not navigate by `method`/`action`; `NAVIGATED` is a window event, not a module-level one.
+- `renderer="auto"` means the CPU renderer for now.
+- A handler that blocks freezes the window.
+- Alpha: the API can still change. htmldesk is licensed under GPL-3.0-or-later (see `LICENSE`).

@@ -1,0 +1,31 @@
+name: Release
+
+# Reads the conventional commits on main and keeps one release pull request up to date.
+# That pull request bumps the version (pyproject.toml, Cargo.toml, Cargo.lock) and writes CHANGELOG.md.
+# Merging it creates the tag (v0.1.0, ...) and a GitHub release. Nothing is pushed to main directly.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          # A pull request opened with the default token does not start the Tests workflow.
+          # If "Python 3.10" is a required check, add a personal access token (repo + pull requests
+          # scope) as the secret RELEASE_PLEASE_TOKEN; it is used in preference to the default one.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

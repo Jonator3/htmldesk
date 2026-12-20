@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 20px; max-width: 760px; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 15px; margin: 18px 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .tile { padding: 8px; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-size: 12px; }
+  #pattern { width: 120px; height: 80px; background-image: url("img/pattern.svg"); background-repeat: repeat; border: 1px solid var(--border); }
+  #zone { margin-top: 8px; padding: 28px 12px; border: 2px dashed var(--border); border-radius: 10px; text-align: center; }
+  #zone.over { border-color: var(--accent); background: var(--surface); }
+  #files div { padding: 4px 0; border-bottom: 1px solid var(--border); }
+  #status { margin-top: 10px; padding: 8px; background: var(--surface); border-radius: 6px; min-height: 36px; }
+</style>
+</head>
+<body>
+  <h1>SVG images and drag-and-drop check</h1>
+
+  <h2>1. SVG: all of these should show a picture</h2>
+  <div class="row">
+    <div class="tile"><img src="img/badge.svg" width="96" height="96"><br>badge.svg (gradients)</div>
+    <div class="tile"><img src="img/scene.svg" width="240" height="150"><br>scene.svg (layers, radial glow)</div>
+    <div class="tile"><img src="img/dashboard.svg" width="260" height="150"><br>dashboard.svg (charts, 136 KB)</div>
+    <div class="tile">
+      <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="#3fb950"/><path d="M28 50 l14 14 l26 -30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <br>inline &lt;svg&gt;
+    </div>
+    <div class="tile"><div id="pattern"></div>CSS background</div>
+    <div class="tile"><img id="datasvg" width="96" height="96" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' rx='16' fill='%23a371f7'/%3E%3C/svg%3E"><br>data: URL</div>
+  </div>
+  <p id="blockednote">A remote image must <b>not</b> load (blocked on purpose):
+     <img src="https://example.com/x.png" width="20" height="20"> &larr; nothing here is right.</p>
+
+  <h2>2. Drag-and-drop: drop files or selected text from your file manager or editor here</h2>
+  <div id="zone">Drop here</div>
+  <div id="files"></div>
+  <div id="status">waiting for a drag...</div>
+</body>
+</html>

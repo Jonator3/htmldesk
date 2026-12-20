@@ -1,0 +1,14 @@
+<style>
+  nav a { display: block; padding: 6px 8px; border-radius: 6px; text-decoration: none; margin-bottom: 2px; }
+  nav a:hover { background: var(--hover); }
+  h3 { margin: 4px 8px 10px; }
+</style>
+<h3>Pages</h3>
+<nav>
+  <!-- target="content" loads the view into the <iframe name="content"> -->
+  <a href="home.html" target="content">Home</a>
+  <a href="notes.html" target="content">Notes</a>
+  <a href="counter.html" target="content">Counter</a>
+  <a href="about.html" target="content">About (nested frame)</a>
+  <a href="home.html" target="_top">Reload page</a>
+</nav>

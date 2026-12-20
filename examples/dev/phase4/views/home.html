@@ -1,0 +1,10 @@
+<h2>Frames and navigation</h2>
+<p>This page, the list on the left and the toolbar are separate views in one window.
+The left list is an <code>&lt;iframe name="side"&gt;</code>, this area is
+<code>&lt;iframe name="content"&gt;</code>. Links with <code>target="content"</code> load into it.</p>
+<ul>
+  <li>Every frame keeps its own history: use Back and Forward in the toolbar.</li>
+  <li>A frame's controller only sees its own elements.</li>
+  <li><b>Counter</b> keeps its state only while it is shown.</li>
+</ul>
+<p>Link without a target: <a href="about.html">About</a> (loads into this frame, like a browser).</p>

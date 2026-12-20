@@ -1,0 +1,50 @@
+# --- Build output ---
+/target/
+/dist/
+/build/
+*.whl
+*.egg-info/
+*.so
+*.pyd
+*.dylib
+*.dll
+*.rlib
+*.rmeta
+*.pdb
+*.o
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --- Editors and IDEs ---
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- Results from running code (benchmarks, tests, examples) ---
+benchmark-results-*.json
+/examples/dev/benchmark/results/
+/examples/dev/benchmark/htmldesk_*.png
+/examples/dev/benchmark/htmldesk_*.svg
+*.htmldesk-tmp
+htmldesk_saveas_test.md
+sc_tmp_*.png
+*.log
+*.prof
+*.profraw
+/tests/gui/shots/
+
+# --- Local settings and secrets ---
+.env
+.env.*
+settings.toml

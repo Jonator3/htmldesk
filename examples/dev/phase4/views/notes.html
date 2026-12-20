@@ -1,0 +1,5 @@
+<h2>Notes</h2>
+<p>Each button opens a note: the controller calls <code>self.navigate("note.html", {"id": ...})</code>.</p>
+{% for note in notes %}
+  <p><button data-note="{{ note.id }}">{{ note.title }}</button></p>
+{% endfor %}

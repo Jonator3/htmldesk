@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Navigation example</title>
+  <style>
+    .layout { display: flex; gap: 12px; height: 100%; }
+    .column { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .toolbar .label { color: var(--muted); }
+    #crumb { color: var(--muted); margin-left: 4px; }
+    /* frames are <div class="htmldesk-frame" name="...">: select them like this, not with `iframe` */
+    .htmldesk-frame[name=menu]    { width: 180px; border-right: 1px solid var(--border); }
+    .htmldesk-frame[name=content] { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    #log { height: 84px; overflow: auto; font-family: "Noto Sans Mono", monospace; font-size: 12px;
+           background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+    #log div { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- a frame the links of menu.html point to by name -->
+    <iframe name="menu" src="menu.html"></iframe>
+    <div class="column">
+      <div class="toolbar">
+        <button id="back">&larr; Back</button>
+        <button id="forward">Forward &rarr;</button>
+        <span id="crumb">welcome.html</span>
+      </div>
+      <div class="toolbar">
+        <span class="label">From Python:</span>
+        <button id="go-data">navigate() with data</button>
+        <button id="go-src">set src</button>
+        <button id="go-top">navigate() whole window</button>
+      </div>
+      <iframe name="content" src="welcome.html"></iframe>
+      <div id="log"></div>
+    </div>
+  </div>
+</body>
+</html>

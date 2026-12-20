@@ -1,0 +1,17 @@
+<style>
+  .editor { display: flex; gap: 12px; height: 100%; }
+  .editor > * { flex: 1; min-width: 0; }
+  .pane { display: flex; flex-direction: column; gap: 6px; }
+  #src { flex: 1; width: 100%; box-sizing: border-box; font-family: "Noto Sans Mono", monospace; font-size: 13px; resize: none; }
+  #preview { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; overflow: auto; }
+</style>
+<div class="editor">
+  <div class="pane">
+    <div><b>Markdown</b> &nbsp; <label><input type="checkbox" id="safe"> safe (raw HTML shown as text)</label></div>
+    <textarea id="src"></textarea>
+  </div>
+  <div class="pane">
+    <div><b>Preview</b> (<code>element.set_markdown()</code>)</div>
+    <div id="preview"></div>
+  </div>
+</div>

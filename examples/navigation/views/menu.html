@@ -1,0 +1,15 @@
+<style>
+  nav a { display: block; padding: 6px 8px; border-radius: 6px; text-decoration: none; margin-bottom: 2px; }
+  nav a:hover { background: var(--hover); }
+  h3 { margin: 4px 8px 10px; }
+</style>
+<h3>Links</h3>
+<nav>
+  <!-- target="content": load into the frame named "content" -->
+  <a href="welcome.html" target="content">Welcome</a>
+  <a href="topics.html" target="content">Topics (frame in a frame)</a>
+  <!-- no target: the frame the link is in, here the menu itself -->
+  <a href="menu2.html">More links &rarr;</a>
+  <!-- _top: the whole window -->
+  <a href="fullpage.html" target="_top">Full page</a>
+</nav>

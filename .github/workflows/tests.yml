@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A new push to the same branch or pull request cancels the run that is still going.
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Python 3.10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      HTMLDESK_AUDIO: "null"                       # silent audio device: the runner has no sound card
+      XDG_CONFIG_HOME: ${{ github.workspace }}/.ci-config   # settings files of the tests stay out of $HOME
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev libfontconfig1-dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Build the extension
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install "maturin>=1.9,<2" pillow     # pillow: one test builds an icon image
+          .venv/bin/maturin develop --locked                 # debug build is enough for the headless tests
+
+      - name: Run the tests
+        run: .venv/bin/python -m unittest discover -s tests -v

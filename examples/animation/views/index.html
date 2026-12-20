@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Animation and images</title>
+  <style>
+    h1 { margin: 0 0 4px; }
+    .intro { color: var(--muted); margin: 0 0 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .card h3 { margin: 0 0 8px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+
+    /* images */
+    #big { display: block; width: 100%; height: 150px; object-fit: cover; border-radius: 6px; }
+    .thumb { width: 64px; height: 40px; object-fit: cover; border-radius: 4px; border: 2px solid transparent; }
+    .thumb.selected { border-color: var(--accent); }
+
+    /* the bouncing ball lives in a box with a fixed height */
+    #court { position: relative; height: 150px; overflow: hidden; border-radius: 6px; background: var(--bg);
+             border: 1px solid var(--border); }
+    #ball { position: absolute; left: 0; top: 0; width: 36px; height: 36px; }
+
+    #coin { width: 64px; height: 64px; }
+    #gear { width: 72px; height: 72px; }
+    .bar { height: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    #bar-fill { height: 100%; width: 0%; background: var(--accent); }
+  </style>
+</head>
+<body>
+  <h1>Animation and images</h1>
+  <p class="intro">Pictures come from the views folder. Motion is made from Python:
+     <code>animate()</code> changes styles over time, and a plain loop covers anything that needs your own maths.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Gallery: &lt;img&gt;, fade between pictures</h3>
+      <img id="big" src="img/dawn.png">
+      <div class="row">
+        <img class="thumb selected" data-pic="dawn"   src="img/dawn.png">
+        <img class="thumb"          data-pic="forest" src="img/forest.png">
+        <img class="thumb"          data-pic="night"  src="img/night.png">
+        <span id="caption">dawn</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Bouncing ball: a loop with its own maths</h3>
+      <div id="court"><img id="ball" src="img/ball.svg"></div>
+      <div class="row">
+        <button id="ball-toggle">Start</button>
+        <label>Speed <input id="speed" type="number" min="1" max="10" value="4" style="width: 64px"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Sprite: swap the image</h3>
+      <div class="row">
+        <img id="coin" src="img/coin-1.svg">
+        <button id="coin-toggle">Spin</button>
+      </div>
+      <p class="note">Four SVG files shown one after the other.</p>
+    </div>
+
+    <div class="card">
+      <h3>Rotation and easing</h3>
+      <div class="row">
+        <img id="gear" src="img/gear.svg">
+        <button id="gear-toggle">Rotate</button>
+      </div>
+      <div class="bar" style="margin-top: 12px"><div id="bar-fill"></div></div>
+      <div class="row">
+        <button class="ease" data-ease="linear">linear</button>
+        <button class="ease" data-ease="ease_out">ease out</button>
+        <button class="ease" data-ease="ease_in_out">ease in-out</button>
+        <button class="ease" data-ease="ease_out_bounce">bounce</button>
+        <button class="ease" data-ease="spring">spring</button>
+        <button class="ease" data-ease="ease_out_back">overshoot</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

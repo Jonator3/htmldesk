@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 24px; max-width: 560px; }
+  h1 { font-size: 20px; }
+  .row { margin: 10px 0; }
+  button { margin-right: 8px; }
+  #log { margin-top: 16px; padding: 10px; background: var(--surface); border-radius: 6px; min-height: 60px; }
+  .todo { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .todo:hover { background: var(--surface); }
+  .done { text-decoration: line-through; opacity: 0.6; }
+  #scroller { height: 70px; overflow-y: scroll; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+
+  <div class="row">
+    <button id="slow">Slow task (async)</button>
+    <button id="ask">Ask (dialog)</button>
+    <button id="open">Open window</button>
+    <button id="theme">Theme: {{ theme }}</button>
+  </div>
+
+  <form id="form" class="row">
+    <input type="text" name="name" placeholder="Name">
+    <input type="number" name="age" value="30">
+    <label><input type="checkbox" name="news"> newsletter</label>
+    <button type="submit">Send</button>
+  </form>
+
+  <div id="todos">
+    {% for item in todos %}<div class="todo" data-id="{{ loop.index }}">{{ item }}</div>{% endfor %}
+  </div>
+
+  <div class="row">
+    <button id="dbl">Double-click me</button>
+    <input id="f1" type="text" placeholder="focus / blur">
+    <input id="chg" type="text" placeholder="change (leave the field)">
+    <label><input id="remember" type="checkbox"> remember (saved setting)</label>
+  </div>
+  <div id="scroller">{% for i in range(1, 11) %}<div>scroll line {{ i }}</div>{% endfor %}</div>
+
+  <div id="log">events show up here</div>
+</body>
+</html>
