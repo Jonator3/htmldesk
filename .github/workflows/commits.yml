@@ -1,0 +1,55 @@
+name: Commit messages
+
+# Conventional Commits 1.0.0 (https://www.conventionalcommits.org/en/v1.0.0/)
+# The release workflow derives the next version from these messages, so a wrong one means a missed bump.
+# Checked: the pull request title (it becomes the commit message when squash-merging)
+# and the subject line of every commit in the pull request. Merge commits are skipped.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional-commits:
+    name: Conventional commits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check titles and commit subjects
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([A-Za-z0-9._/-]+\))?!?: [^ ].*$'
+          failed=0
+
+          check() {
+            if ! printf '%s\n' "$2" | grep -Eq "$pattern"; then
+              echo "::error title=Not a conventional commit::$1: $2"
+              failed=1
+            fi
+          }
+
+          check "Pull request title" "$PR_TITLE"
+
+          while IFS= read -r subject; do
+            check "Commit" "$subject"
+          done < <(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA")
+
+          if [ "$failed" -ne 0 ]; then
+            echo
+            echo "Expected: <type>[(scope)][!]: <description>"
+            echo "Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert"
+            echo "Example: feat(animation): add spring easing"
+            exit 1
+          fi
+          echo "All messages follow Conventional Commits."
