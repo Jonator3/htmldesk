@@ -3,12 +3,25 @@
 import contextlib
 import io
 import os
+import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import htmldesk
 from htmldesk import EventType, TemplateError, Window
+
+
+def red_png(width, height):
+    """A valid RGBA PNG of one red colour, made with the standard library (no Pillow needed)."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    rows = b"".join(b"\x00" + b"\xff\x00\x00\xff" * width for _ in range(height))   # filter byte 0 + pixels
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows))
+            + chunk(b"IEND", b""))
 
 
 class Views(unittest.TestCase):
@@ -265,9 +278,8 @@ class WindowOptionsTest(Views):
         self.assertIsNone(w.min_size)
 
     def test_icons(self):
-        from PIL import Image  # only to make a PNG for the test
         png = self.root / "i.png"
-        Image.new("RGBA", (16, 16), (255, 0, 0, 255)).save(png)
+        png.write_bytes(red_png(16, 16))
         svg = self.root / "i.svg"
         svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>')
         self.window(icon=png)
