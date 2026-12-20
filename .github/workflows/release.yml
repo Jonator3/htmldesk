@@ -37,12 +37,21 @@ jobs:
 
       # Auto-merge waits for the required status checks of the branch protection rule
       # ("Python 3.10" and "Conventional commits"). Without such a rule it would merge at once.
+      # The pull request is found by its label, not through the action's outputs (the "pr" output
+      # is empty with a manifest configuration).
       - name: Merge the release pull request when the checks pass
         if: ${{ steps.rp.outputs.prs_created == 'true' && env.TOKEN != '' }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          PR_NUMBER: ${{ fromJSON(steps.rp.outputs.pr).number }}
-        run: gh pr merge "$PR_NUMBER" --repo "${{ github.repository }}" --auto --squash
+          REPO: ${{ github.repository }}
+        run: |
+          number="$(gh pr list --repo "$REPO" --state open --label 'autorelease: pending' \
+            --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            echo "No open release pull request found; nothing to merge."
+            exit 0
+          fi
+          gh pr merge "$number" --repo "$REPO" --auto --squash
 
       - name: Auto-merge skipped
         if: ${{ steps.rp.outputs.prs_created == 'true' && env.TOKEN == '' }}
