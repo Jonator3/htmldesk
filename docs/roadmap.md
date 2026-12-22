@@ -1,6 +1,6 @@
 # Roadmap and known limits
 
-Status as of 2026-12-20.
+Status as of 2026-12-22.
 
 ## Implemented
 
@@ -18,13 +18,14 @@ Status as of 2026-12-20.
 
 | Phase | Contents |
 |---|---|
-| 7 | Tray icon and menu (next) |
-| 8 | System notifications (desktop pop-ups with actions, answered in Python) |
+| 7 | Testing helpers: run an app headless and drive it with simulated clicks, typing and wheel input (`htmldesk.testing`) (next) |
+| 8 | Tray icon and menu |
+| 9 | System notifications (desktop pop-ups with actions, answered in Python) |
 
 Separate from the phases, before a public release: polish (dev tools such as hot reload and an inspector, more
 docs and tests), claiming the `htmldesk` name on PyPI, and Linux wheels.
 
-Not available today: markdown emoji, math and mermaid, pause/resume of animations, tray icons, system notifications.
+Not available today: markdown emoji, math and mermaid, pause/resume of animations, headless testing helpers, tray icons, system notifications.
 
 ## Known limits
 
