@@ -251,6 +251,15 @@ async def fetch_image(url):
 
 async def load_into(placeholder):
     """The "Load image" button was pressed: download the picture and show it in place of the warning."""
+    try:
+        await _load_into(placeholder)
+    except RuntimeError as error:
+        # the page was rendered again meanwhile (a live preview, say): there is nothing left to show it in
+        if "removed from the document" not in str(error):
+            raise
+
+
+async def _load_into(placeholder):
     url = placeholder.get_attribute("data-src") or ""
     alt = placeholder.get_attribute("data-alt") or ""
     button = placeholder.query_selector("button.htmldesk-ext-load")

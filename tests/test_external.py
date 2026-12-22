@@ -208,6 +208,12 @@ class ImageTest(unittest.TestCase):
         self.assertIsNotNone(again.query_selector("img"))
         self.assertIsNone(again.query_selector("button"))
 
+    def test_a_placeholder_rendered_away_is_not_an_error(self):
+        ph = self.placeholder("/pic.png")
+        task = _external.load_into(ph)
+        self.window["d"].set_markdown("something else")
+        asyncio.run(task)  # before the fix: RuntimeError, the element has been removed
+
     def test_failure_is_shown_and_can_be_retried(self):
         ph = self.placeholder("/page.html")
         asyncio.run(_external.load_into(ph))
