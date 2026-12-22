@@ -1,32 +1,24 @@
-"""The app that tests/gui/phase3_driver.py drives: Phase 3 in a real window."""
+"""The element API seen through real input: focus, disabled, created elements, layout, sound, dialogs."""
 
 import math
-import os
 import struct
-import sys
 import tempfile
 import time
+import unittest
 import wave
 from pathlib import Path
-
-os.environ.setdefault("HTMLDESK_AUDIO", "null")
 
 import htmldesk
 from htmldesk import Dialog, EventType, Sound, SystemSound, Window, on, style
 from htmldesk.style import Style
+from htmldesk.testing import AppTestCase
+
+lines: list[str] = []
 
 
 def out(*parts):
-    print(*parts, flush=True)
+    lines.append(" ".join(map(str, parts)))
 
-
-folder = Path(tempfile.mkdtemp())
-with wave.open(str(folder / "beep.wav"), "wb") as w:
-    w.setnchannels(1)
-    w.setsampwidth(2)
-    w.setframerate(8000)
-    w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i / 9))) for i in range(4000)))
-htmldesk.set_app_dir(folder)
 
 PAGE = """<!DOCTYPE html><html><head><style>
   body { margin: 0; font-family: sans-serif; }
@@ -144,6 +136,89 @@ class App(Window):
         out("CLASSES", c.value)
 
 
-App()
-htmldesk.run()
-out("RUN RETURNED")
+class ElementsTest(AppTestCase):
+    size = None
+
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        with wave.open(str(Path(cls.folder.name) / "beep.wav"), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(8000)
+            w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i / 9))) for i in range(4000)))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
+    def setUp(self):
+        lines.clear()
+        saved = htmldesk._sound._app_dir
+        self.addCleanup(setattr, htmldesk._sound, "_app_dir", saved)
+        htmldesk.set_app_dir(self.folder.name)
+        self.win = App()
+
+    def take(self):
+        found = list(lines)
+        lines.clear()
+        return found
+
+    def test_focus_typing_and_blur(self):
+        self.click("#fb")
+        self.assertEqual(self.take(), ["ACTIVE in1", "FOCUS in1"])
+        self.type("hi")
+        self.assertEqual(self.take(), ["INPUT h", "INPUT hi"])
+        self.click("#bb")
+        self.assertEqual([x for x in self.take() if x.startswith("ACTIVE")], ["ACTIVE in1", "ACTIVE none"])
+        self.assertNotEqual(self.focused_element, self.win["in1"])
+
+    def test_disabled_button_ignores_clicks(self):
+        self.click("#tg")
+        self.assertEqual(self.take(), ["TARGET"])
+        self.click("#tgl")
+        self.click("#tg")
+        self.assertEqual(self.take(), ["DISABLED True"])
+        self.click("#tgl")
+        self.click("#tg")
+        self.assertEqual(self.take(), ["DISABLED False", "TARGET"])
+
+    def test_created_element_is_laid_out_and_hit(self):
+        self.click("#grow")
+        self.assertEqual(self.take(), ["KIDWIDTH 15"])       # 5% of 200px + 5px
+        self.click((28, 220))
+        self.assertEqual(self.take(), ["KID"])
+        self.click((50, 220))
+        self.assertEqual(self.take(), [])
+        self.click("#restyle")
+        self.assertEqual(self.take(), ["KIDWIDTH 90"])       # 50% - 10px
+        self.click((100, 220))
+        self.assertEqual(self.take(), ["KID"])
+
+    def test_class_list(self):
+        self.click("#cls")
+        self.assertEqual(self.take(), ["CLASSES c"])
+
+    def test_many_changes_in_one_handler_are_fast(self):
+        self.click("#many")
+        elapsed = float(self.take()[0].split()[1])
+        self.assertLess(elapsed, 10)  # a generous limit: CI runs a debug build
+
+    def test_awaiting_a_sound(self):
+        started = time.monotonic()
+        self.click("#sw")
+        self.wait_for(lambda: lines)
+        _, waited, duration = self.take()[0].split()
+        self.assertAlmostEqual(float(duration), 0.5, delta=0.05)
+        self.assertGreater(time.monotonic() - started, 0.3)  # the sound really plays (silently)
+        self.assertEqual(len(self.sounds_played), 1)
+
+    def test_dialog_with_a_system_sound(self):
+        self.click("#dl")
+        self.assertEqual(len(self.sounds_played), 1)
+        self.press("Enter", window=self.dialog())
+        self.assertEqual(self.take(), ["DIALOG3 True"])
+
+
+if __name__ == "__main__":
+    unittest.main()

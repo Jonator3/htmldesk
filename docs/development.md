@@ -33,14 +33,19 @@ the last call as `(gap_ms, draw_ms)` pairs. `examples/dev/benchmark/bench.py` me
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v       # headless: API, @on, dialogs, async, docs
+python -m unittest discover -s tests -v       # everything that runs without a display
 python -m unittest tests.test_docs            # only the documentation checks
-tests/gui/run.sh                              # real windows in a virtual display (includes headless vs real)
+tests/gui/run.sh                              # the few checks that need real windows
 ```
 
-`tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`
-(`sudo pacman -S xorg-server-xvfb xdotool python-xlib`). It clicks and types into real windows and checks
-what reaches Python.
+The unit tests need no display. Those that use the app as a person would (`tests/test_ui_*.py` and others)
+click and type with [htmldesk.testing](testing.md), so they also run in CI. New window behaviour is tested
+there first.
+
+`tests/gui/` holds only what needs a real window: real mouse and keyboard input, the window manager (dialog
+size, the close button), timing on a real screen, wake-ups from other threads, and a comparison of headless
+with real windows. `tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`
+(`sudo pacman -S xorg-server-xvfb xdotool python-xlib`).
 
 Type stubs for the native classes are in `python/htmldesk/_native.pyi`; the package ships `py.typed`.
 

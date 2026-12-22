@@ -2,7 +2,8 @@
 
     python -m unittest discover -s tests -v
 
-Tests that need a real window (clicks, keys, dialogs on screen) are in tests/gui/.
+Clicks and keys are tested with htmldesk.testing (test_ui_*.py and test_headless.py);
+what needs a real window is in tests/gui/.
 """
 
 import asyncio
@@ -16,6 +17,7 @@ import unittest.mock
 from pathlib import Path
 
 from htmldesk import Dialog, EventType, Window, _theme
+from htmldesk.testing import AppTestCase
 
 PAGE = """<!DOCTYPE html>
 <html data-theme="light"><body>
@@ -441,68 +443,58 @@ class DialogTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             Dialog("?").show(callback="no")
 
-    def test_callback_gets_the_pressed_value(self):
-        for index, expected in ((0, "save"), (1, "discard"), (2, None)):
-            dialog = Dialog("?", {"Save": "save", "Discard": "discard", "Cancel": None})
-            answers = []
-            self.assertIsNone(dialog.show(callback=answers.append))
-            self.assertTrue(dialog.is_open)
-            dialog._pressed(dialog._values[index], None)
-            self.assertEqual(answers, [expected])
-            self.assertFalse(dialog.is_open)
-
-    def test_escape_enter_and_closing(self):
-        class Key:
-            def __init__(self, key):
-                self.key = key
-
-        escape, enter, closed = [], [], []
-        dialog = Dialog("?")
-        dialog.show(callback=escape.append)
-        dialog._on_key(Key("Escape"))
-        self.assertEqual(escape, [None])
-
-        dialog = Dialog("?", default=1)  # No
-        dialog.show(callback=enter.append)
-        dialog._on_key(Key("a"))  # other keys do nothing
-        self.assertTrue(dialog.is_open)
-        dialog._on_key(Key("Enter"))
-        self.assertEqual(enter, [False])
-
-        dialog = Dialog("?")
-        dialog.show(callback=closed.append)
-        dialog.close()  # the window's close button
-        self.assertEqual(closed, [None])
-
-    def test_answered_once(self):
-        answers = []
-        dialog = Dialog("?")
-        dialog.show(callback=answers.append)
-        dialog._pressed(True, None)
-        dialog._pressed(False, None)
-        dialog.close()
-        self.assertEqual(answers, [True])
-
-    def test_await_show(self):
-        from htmldesk import _aio
-
-        async def ask(value):
-            dialog = Dialog("?")
-            future = dialog.show()
-            dialog._pressed(value, None)  # what a click on the button does
-            return await future
-
-        yes = _aio.spawn(ask(True))
-        deadline = time.time() + 2
-        while not yes.done() and time.time() < deadline:
-            _aio.pump()
-        self.assertIs(yes.result(), True)
-
     def test_modal_parent_is_accepted(self):
         parent = Window(html="<p>x</p>", show=False)
         dialog = Dialog("?", parent=parent)
         dialog.show(callback=print)
         dialog.close()
+
+
+class DialogInputTest(AppTestCase):
+    """Dialogs answered the way a user does it."""
+
+    def ask(self, *args, **kwargs):
+        answers = []
+        dialog = Dialog(*args, **kwargs)
+        self.assertIsNone(dialog.show(callback=answers.append))
+        return dialog, answers
+
+    def test_callback_gets_the_clicked_value(self):
+        for index, expected in ((0, "save"), (1, "discard"), (2, None)):
+            dialog, answers = self.ask("?", {"Save": "save", "Discard": "discard", "Cancel": None})
+            self.assertTrue(dialog.is_open)
+            self.click(dialog[f"btn-{index}"])
+            self.assertEqual(answers, [expected])
+            self.assertFalse(dialog.is_open)
+
+    def test_escape_enter_and_closing(self):
+        _, escape = self.ask("?")
+        self.press("Escape")
+        self.assertEqual(escape, [None])
+
+        dialog, enter = self.ask("?", default=1)  # No
+        self.press("a")                           # other keys do nothing
+        self.assertTrue(dialog.is_open)
+        self.press("Enter")
+        self.assertEqual(enter, [False])
+
+        _, closed = self.ask("?")
+        self.request_close()                      # the window's close button
+        self.assertEqual(closed, [None])
+
+    def test_answered_once(self):
+        dialog, answers = self.ask("?")
+        self.click(dialog["btn-0"])
+        with self.assertRaises(RuntimeError):
+            dialog.answer(False)
+        dialog.close()
+        self.assertEqual(answers, [True])
+
+    async def test_await_show(self):
+        dialog = Dialog("?")
+        future = dialog.show()
+        self.click(dialog["btn-0"])
+        self.assertIs(await future, True)
 
 
 if __name__ == "__main__":

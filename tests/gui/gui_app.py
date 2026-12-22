@@ -1,4 +1,5 @@
-"""The app that tests/gui/driver.py drives. It prints one line per thing that happens."""
+"""The app of tests/gui/driver.py (real window) and tests/test_ui_window.py (headless).
+It reports one line per thing that happens."""
 
 import asyncio
 import json
@@ -165,6 +166,7 @@ class Main(Window):
         out("CLOSED")
 
 
-Main()
-htmldesk.run(renderer="cpu")
-out("RUN RETURNED")
+if __name__ == "__main__":
+    Main()
+    htmldesk.run(renderer="cpu")
+    out("RUN RETURNED")

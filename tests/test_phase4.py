@@ -1,6 +1,6 @@
 """Phase 4: nested views (``<iframe>`` as subtrees), scoped lookups, links and navigation.
 
-Headless; the window tests (tests/gui/phase4_driver.py) click real links.
+Headless; tests/test_ui_frames.py clicks the links.
 """
 
 import tempfile

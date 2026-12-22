@@ -1,6 +1,6 @@
 """Phase 5: markdown (``<md>`` tags, ``element.markdown``, safe mode, highlighted code, ``Dialog(markdown=True)``).
 
-Headless; tests/gui/phase5_driver.py types into a real window.
+Headless; tests/test_ui_md_views.py types into the demo.
 """
 
 import tempfile
@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 import htmldesk
+from htmldesk.testing import AppTestCase
 from htmldesk import Dialog, Window, _assets, _markdown, _native
 
 
@@ -273,6 +274,18 @@ class TextareaTest(unittest.TestCase):
         self.assertEqual(w["t"].inner_text, "one\ntwo")
 
 
+class TaskClickTest(AppTestCase):
+    def test_click_changes_source_and_fires_event(self):
+        window = Window(html="<div id='m'></div>")
+        window["m"].set_markdown(TaskListTest.TEXT)
+        seen = []
+        window.add_event_listener(htmldesk.EventType.MARKDOWN_CHANGED, seen.append)
+        self.click(window["m"].query_selector_all("input.task-list-item-checkbox")[0])
+        self.assertEqual(window["m"].markdown.splitlines()[0], "- [x] a")
+        self.assertEqual((seen[0].index, seen[0].checked), (0, True))
+        self.assertEqual(seen[0].markdown, window["m"].markdown)
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -307,16 +320,3 @@ class TaskListTest(unittest.TestCase):
         self.assertIn("1. [x] c", t(self.TEXT, 2, True))      # code fences are skipped
         self.assertIn("- [ ] not a task", t(self.TEXT, 2, True))
         self.assertIsNone(t(self.TEXT, 3, True))
-
-    def test_click_changes_source_and_fires_event(self):
-        window = Window(html="<div id='m'></div>")
-        window["m"].set_markdown(self.TEXT)
-        seen = []
-        window.add_event_listener(htmldesk.EventType.MARKDOWN_CHANGED, seen.append)
-        box = window["m"].query_selector_all("input.task-list-item-checkbox")[0]
-        box.checked = True
-        window._task_changed(type("E", (), {"target": box})())
-        self.assertEqual(window["m"].markdown.splitlines()[0], "- [x] a")
-        self.assertEqual((seen[0].index, seen[0].checked), (0, True))
-        self.assertEqual(seen[0].markdown, window["m"].markdown)
-        window.close()

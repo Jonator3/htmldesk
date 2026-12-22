@@ -6,6 +6,7 @@ import threading
 import unittest
 
 import htmldesk
+from htmldesk.testing import AppTestCase
 from htmldesk import Window, _aio, _external
 
 PNG = bytes.fromhex(
@@ -97,71 +98,34 @@ class FlagTest(unittest.TestCase):
             w.close()
 
 
-class LinkTest(unittest.TestCase):
+class LinkTest(AppTestCase):
     def setUp(self):
-        self.window = Window(html=(
+        self.win = Window(html=(
             '<md id="yes" allow_external_links>[go](https://example.com/page)</md>'
             '<md id="no">[go](https://example.com/page)</md>'
         ))
-        self.opened = []
-        self.window.open_external = self.opened.append
-        self.spawned = []
-        self._spawn = _aio.spawn
-        _aio.spawn = self.spawned.append
 
-    def tearDown(self):
-        _aio.spawn = self._spawn
-        for coro in self.spawned:
-            coro.close()
-        self.window.close()
-
-    def click(self, id):
-        event = Event(self.window[id].query_selector("a"))
-        self.window._link_clicked(event)
-        return event
+    def follow(self, id):
+        self.click(self.win[id].query_selector("a"))
 
     def test_unflagged_link_does_nothing(self):
-        event = self.click("no")
-        self.assertTrue(event.prevented)
-        self.assertEqual(self.spawned, [])
+        self.follow("no")
+        self.assertEqual((self.dialogs, self.opened_urls), ([], []))
 
     def test_flagged_link_asks_and_opens_on_yes(self):
-        event = self.click("yes")
-        self.assertTrue(event.prevented)
-        self.assertEqual(len(self.spawned), 1)
-        for answer, expected in ((True, ["https://example.com/page"]), (False, [])):
-            self.opened.clear()
+        for button, expected in (("Open", ["https://example.com/page"]), ("Cancel", [])):
+            self.opened_urls.clear()
+            self.follow("yes")
+            self.assertEqual(self.opened_urls, [])
+            self.dialog().press_button(button)
+            self.settle()
+            self.assertEqual(self.opened_urls, expected)
 
-            async def confirm(url, answer=answer):
-                return answer
-
-            self.window.confirm_external = confirm
-            asyncio.run(self.window._external_link("https://example.com/page"))
-            self.assertEqual(self.opened, expected)
-
-    def test_the_dialog_shows_the_real_address(self):
-        from htmldesk import Dialog
-
-        seen = {}
-
-        class Fake:
-            def __init__(self, text, **kw):
-                seen["text"], seen["kw"] = text, kw
-
-            async def show(self):
-                return True
-
-        import htmldesk.dialog as dialog_module
-
-        real = dialog_module.Dialog
-        dialog_module.Dialog = Fake
-        try:
-            self.assertTrue(asyncio.run(self.window.confirm_external("https://evil.example/x")))
-        finally:
-            dialog_module.Dialog = real
-        self.assertIn("https://evil.example/x", seen["text"])
-        self.assertEqual(seen["kw"]["default"], "Cancel")
-        self.assertIs(Dialog, real)
+    def test_the_dialog_shows_the_real_address_and_cancel_is_the_default(self):
+        self.follow("yes")
+        self.assertIn("https://example.com/page", self.dialog()["text"].inner_text)
+        self.press("Enter", window=self.dialog())
+        self.assertEqual((self.dialogs, self.opened_urls), ([], []))
 
 
 class ImageTest(unittest.TestCase):
@@ -222,25 +186,6 @@ class ImageTest(unittest.TestCase):
         self.assertFalse(button.disabled)
         self.assertEqual(button.inner_text, "Try again")
 
-    def test_button_click_only_works_inside_a_flagged_element(self):
-        w = Window(html='<div id="x"><span class="htmldesk-ext-img" data-src="http://example.com/a.png">'
-                        '<button class="htmldesk-ext-load">Load image</button></span></div>')
-        spawned = []
-        real = _aio.spawn
-        _aio.spawn = spawned.append
-        try:
-            w._external_image_clicked(Event(w["x"].query_selector("button")))
-            self.assertEqual(spawned, [])           # no flag: a faked placeholder does nothing
-            w["x"].set_attribute("allow_external_links", "")
-            w._external_image_clicked(Event(w["x"].query_selector("button")))
-            self.assertEqual(len(spawned), 1)
-        finally:
-            _aio.spawn = real
-            for coro in spawned:
-                coro.close()
-            w.close()
-
-
 class TrustedDomainsTest(unittest.TestCase):
     def setUp(self):
         self.saved = htmldesk.get_trusted_domains()
@@ -290,29 +235,6 @@ class TrustedDomainsTest(unittest.TestCase):
         htmldesk.add_trusted_domain("example.org")
         self.assertEqual(htmldesk.settings["trusted_domains"], ["example.org"])
 
-    def test_link_skips_dialog(self):
-        htmldesk.add_trusted_domain("example.com")
-        w = Window(html='<div id="x" allow_external_links><a id="a" href="https://example.com/p">t</a>'
-                        '<a id="b" href="https://other.org/p">t</a></div>')
-        opened, spawned = [], []
-        w.open_external = opened.append
-        real = _aio.spawn
-        _aio.spawn = spawned.append
-        try:
-            class Ev(Event):
-                pass
-            w._link_clicked(Ev(w["a"]))
-            self.assertEqual(opened, ["https://example.com/p"])
-            self.assertEqual(spawned, [])
-            w._link_clicked(Ev(w["b"]))
-            self.assertEqual(opened, ["https://example.com/p"])
-            self.assertEqual(len(spawned), 1)             # the question for the other domain
-        finally:
-            _aio.spawn = real
-            for coro in spawned:
-                coro.close()
-            w.close()
-
     def test_trusted_image_marked_and_loaded(self):
         server = http.server.HTTPServer(("127.0.0.1", 0), _Server)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -342,27 +264,48 @@ class TrustedDomainsTest(unittest.TestCase):
 
 
 
-class NoNavigationTest(unittest.TestCase):
-    def _click(self, w, id):
-        ev = Event(w[id])
-        w._link_clicked(ev)
-        return ev
+class ClickedLinkTest(AppTestCase):
+    """Clicks on links and image placeholders."""
 
-    def test_event_instead_of_navigation(self):
-        w = Window(html='<div id="x" no_navigation><a id="a" href="docs/other.md#s" target="main">t</a>'
-                        '<a id="b" href="#top">t</a><a id="e" href="https://example.com/">t</a></div>'
-                        '<div id="y" no_navigation="false"><a id="c" href="c.html">t</a></div>')
+    def test_the_load_button_only_works_inside_a_flagged_element(self):
+        window = Window(html='<div id="x"><span class="htmldesk-ext-img" data-src="http://example.com/a.png">'
+                             '<span class="htmldesk-ext-text">warning</span>'
+                             '<button class="htmldesk-ext-load">Load image</button></span></div>')
+        text = window.query_selector(".htmldesk-ext-text")
+        self.click("button")
+        self.assertEqual(text.inner_text, "warning")        # no flag: a faked placeholder does nothing
+        window["x"].set_attribute("allow_external_links", "")
+        self.click("button")
+        self.wait_for(lambda: "Could not load" in text.inner_text)   # tried (nothing is loaded headless)
+
+    def test_a_trusted_domain_skips_the_dialog(self):
+        htmldesk.add_trusted_domain("example.com")
+        Window(html='<div id="x" allow_external_links><a id="a" href="https://example.com/p">t</a> '
+                    '<a id="b" href="https://other.org/p">t</a></div>')
+        self.click("#a")
+        self.assertEqual((self.opened_urls, self.dialogs), (["https://example.com/p"], []))
+        self.click("#b")
+        self.assertEqual(self.opened_urls, ["https://example.com/p"])
+        self.assertEqual(len(self.dialogs), 1)              # the question for the other domain
+
+    def test_no_navigation_gives_an_event_instead(self):
+        window = Window(html='<div id="x" no_navigation><a id="a" href="docs/other.md#s" target="main">one</a> '
+                             '<a id="b" href="#top">two</a> <a id="e" href="https://example.com/">three</a></div>')
         got = []
-        w.add_event_listener(htmldesk.EventType.LINK_CLICKED, lambda e: got.append((e.href, e.view, e.target, e.element.id)))
-        self.assertTrue(self._click(w, "a").prevented)
-        self.assertTrue(self._click(w, "b").prevented)
+        window.add_event_listener(htmldesk.EventType.LINK_CLICKED,
+                                  lambda e: got.append((e.href, e.view, e.target, e.element.id)))
+        self.click("#a")
+        self.click("#b")
         self.assertEqual(got, [("docs/other.md#s", "docs/other.md", "main", "a"), ("#top", None, "", "b")])
-        self.assertTrue(self._click(w, "e").prevented)       # external links still use allow_external_links
-        self.assertEqual(len(got), 2)
-        self._click(w, "c")                                  # switched off again: no event
-        self.assertEqual(len(got), 2)
-        w.close()
+        self.click("#e")                                    # external links still use allow_external_links
+        self.assertEqual((len(got), self.dialogs, self.opened_urls), (2, [], []))
 
+    def test_no_navigation_can_be_switched_off_again(self):
+        window = Window(html='<div no_navigation="false"><a id="c" href="#c">t</a></div>')
+        got = []
+        window.add_event_listener(htmldesk.EventType.LINK_CLICKED, got.append)
+        self.click("#c")
+        self.assertEqual(got, [])
 
 
 class RoundTripTest(unittest.TestCase):

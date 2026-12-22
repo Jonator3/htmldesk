@@ -137,66 +137,12 @@ try:
         click(510, 60)
         line = expect("ON b1")
         check("click reaches the @on(id) handler", line.startswith("ON b1 False False 5"))
-        click(510, 60, hold="ctrl")
-        check("ctrl_key is set while Ctrl is held", expect("ON b1").startswith("ON b1 True False"))
-
-        # @on(selector=...): matches existing and later-added elements, current_target is the match
-        click(510, 292)
-        check("selector handler, existing element", expect("ITEM").startswith("ITEM i1 i1"))
-        click(510, 322)
-        check("selector handler, element added later", expect("ITEM").startswith("ITEM i2 i2"))
-
-        # async handler
-        click(510, 130)
-        expect("ASYNC start")
-        check("async handler finished and changed the DOM", expect("ASYNC end").endswith("async done"))
-
-        # keyboard + Element.value
+        # keyboard: real key events reach the focused field
         click(510, 245)
         tool("type", "--delay", "80", "ab")
         check("key events", expect("KEY a").startswith("KEY a False"))
         expect("KEY b")
         check("input events carry the value", expect("INPUT ab") == "INPUT ab ab")
-
-        tool("key", "Escape")
-        check("Escape reaches key handlers", expect("KEY Escape").startswith("KEY Escape"))
-
-        # double click, focus/blur, change, scroll
-        click(60, 40)
-        expect_nothing("DBLCLICK", 0.3)
-        tool("click", "--repeat", "2", "--delay", "60", "1")
-        check("DOUBLE_CLICK fires on a double click", expect("DBLCLICK") == "DBLCLICK")
-        click(60, 94)
-        check("FOCUS fires when an input gets focus", expect("F1") == "F1 FOCUS")
-        click(60, 134)
-        check("BLUR fires when focus moves away", expect("F1") == "F1 BLUR")
-        check("FOCUS on the other input", expect("F2") == "F2 FOCUS")
-        click(60, 174)
-        tool("type", "--delay", "80", "hi")
-        click(60, 94)  # leaving the field commits the value
-        check("CHANGE fires for a text input on commit", expect("CHANGE txt") == "CHANGE txt hi")
-        click(24, 210)
-        check("CHANGE fires for a checkbox", expect("CHANGE chk") == "CHANGE chk")
-        tool("mousemove", "100", "290")
-        time.sleep(0.2)
-        tool("click", "5")
-        check("WHEEL has delta_y > 0 (down) in pixels, delta_x 0", expect("WHEEL") == "WHEEL 0.0 20.0 True False")
-        check("SCROLL fires when the wheel scrolls a container", expect("SCROLL") == "SCROLL")
-        tool("click", "4")
-        check("WHEEL has delta_y < 0 when turned up", expect("WHEEL") == "WHEEL 0.0 -20.0 True False")
-        expect("SCROLL")
-
-        # forms
-        click(510, 414)
-        tool("type", "--delay", "80", "Ada")
-        click(510, 538)
-        check(
-            "SUBMIT form_data (str, unchecked box = False, number = float)",
-            expect("SUBMIT") == 'SUBMIT {"age": 3.0, "agree": false, "who": "Ada"}',
-        )
-        click(506, 446)
-        click(510, 538)
-        check("a checked box is True", '"agree": true' in expect("SUBMIT"))
 
         # Dialog: modal parent, Enter, Escape, closing the window
         click(510, 190)
@@ -215,13 +161,6 @@ try:
         focus(main)
         click(510, 60)
         check("the parent works again afterwards", expect("ON b1").startswith("ON b1"))
-
-        click(510, 190)
-        dialog = window("dlg")
-        time.sleep(1.0)
-        focus(dialog)
-        tool("key", "Escape")
-        check("Escape answers None", expect("DIALOG") == "DIALOG None")
 
         click(510, 190)
         dialog = window("dlg")
