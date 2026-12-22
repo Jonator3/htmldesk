@@ -27,7 +27,7 @@ Window(views_dir=None, view=None, *, html=None, data=None, title="htmldesk", wid
 | `window.show()` / `window.hide()` | Put on / take off the screen; content and handlers stay |
 | `window.close()` | Ends it for good |
 | `window.is_open` / `window.closed` | `is_open` is true while the window is on screen; `closed` is true once it was closed for good (a hidden window is neither) |
-| `htmldesk.run(renderer="auto", *, dev=None)` | Opens the windows, runs until none is shown (and no async work is pending) |
+| `htmldesk.run(renderer="auto", *, dev=None, until=None)` | Opens the windows, runs until none is shown (and no async work is pending). `until=` and not blocking: only in [headless mode](testing.md) |
 | `htmldesk.quit()` | Ends `run()` |
 
 Listen for `EventType.CLOSE_REQUESTED` on the window to react to the close button;
@@ -69,6 +69,8 @@ Dialog(text, buttons=None, default=0, *, title=None, parent=None, markdown=False
 - `buttons` maps each label to the value `show()` returns (any object). Default: Yes (`True`) / No (`False`).
 - `default` is the highlighted button, by index or label; Enter presses it. Escape or closing the window
   returns `None`.
+- `dialog.answer(value)` answers an open dialog from Python and `dialog.press_button("Yes")` presses a button by
+  its label. `RuntimeError` when it is not open.
 - `parent=window` makes it modal: the parent ignores mouse and keyboard until the dialog is answered.
 - The size is measured from the content (width 260-560 px, then the height at that width); `width=` /
   `height=` fix either.

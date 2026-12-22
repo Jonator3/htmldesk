@@ -10,4 +10,5 @@ xvfb-run -a -s "-screen 0 1100x800x24" "${PYTHON:-python3}" navigation_driver.py
 xvfb-run -a -s "-screen 0 1100x800x24" "${PYTHON:-python3}" phase5_driver.py || exit 1
 xvfb-run -a -s "-screen 0 1200x800x24" "${PYTHON:-python3}" markdown_driver.py || exit 1
 xvfb-run -a -s "-screen 0 1100x900x24" "${PYTHON:-python3}" phase6_driver.py || exit 1
+xvfb-run -a -s "-screen 0 1100x800x24" "${PYTHON:-python3}" headless_driver.py || exit 1
 exec xvfb-run -a -s "-screen 0 1200x800x24" "${PYTHON:-python3}" sync_driver.py

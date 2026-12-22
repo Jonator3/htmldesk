@@ -627,6 +627,34 @@ impl PyElement {
         })
     }
 
+    /// Call the Python listeners for an event of this type on this element and its ancestors,
+    /// as if it happened, with the given `Event` fields. Only listeners run: there is no
+    /// default action (a checkbox is not toggled, a link not followed) and `e.is_trusted` is
+    /// `False`. Returns `False` if a listener called `prevent_default()`.
+    #[pyo3(signature = (event_type, **fields))]
+    fn dispatch_event(
+        &self,
+        event_type: &Bound<'_, PyAny>,
+        fields: Option<&Bound<'_, PyDict>>,
+    ) -> PyResult<bool> {
+        let py = event_type.py();
+        let chain = self.read(|doc| doc.node_chain(self.node))?;
+        let kinds = parse_event_types(py, event_type)?;
+        let [(kind_id, _)] = kinds.as_slice() else {
+            return Err(PyValueError::new_err("dispatch_event() takes one EventType"));
+        };
+        if *kind_id == APP_EVENT_KIND || *kind_id == CLOSE_REQUESTED_KIND {
+            return Err(PyValueError::new_err(
+                "only element events can be dispatched (not window or app events)",
+            ));
+        }
+        let data = EventData::from_python(fields)?;
+        self.shared.handler_running(true);
+        let (prevented, _) = fire(py, &self.shared, &chain, self.node, *kind_id, data);
+        self.shared.handler_running(false);
+        Ok(!prevented)
+    }
+
     fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
         other
             .cast::<PyElement>()
@@ -1106,6 +1134,9 @@ pub struct PyEvent {
     /// Drag events: what the drag carries (`"text/plain"`, ..., `"Files"`).
     #[pyo3(get)]
     data_types: Vec<String>,
+    /// `False` for events made by `Element.dispatch_event()`.
+    #[pyo3(get)]
+    is_trusted: bool,
     flags: Rc<EventFlags>,
 }
 
@@ -1163,9 +1194,51 @@ struct EventData {
     files: Vec<std::path::PathBuf>,
     text: Option<String>,
     data_types: Vec<String>,
+    /// Made by Python (`dispatch_event`), not by user input.
+    synthetic: bool,
 }
 
 impl EventData {
+    fn from_python(fields: Option<&Bound<'_, PyDict>>) -> PyResult<Self> {
+        let mut data = EventData {
+            synthetic: true,
+            ..Default::default()
+        };
+        let Some(fields) = fields else { return Ok(data) };
+        for (name, value) in fields {
+            let name: String = name.extract()?;
+            match name.as_str() {
+                "client_x" => data.client_x = value.extract()?,
+                "client_y" => data.client_y = value.extract()?,
+                "button" => data.button = value.extract()?,
+                "delta_x" => data.delta_x = value.extract()?,
+                "delta_y" => data.delta_y = value.extract()?,
+                "key" => data.key = value.extract()?,
+                "code" => data.code = value.extract()?,
+                "value" => data.value = value.extract()?,
+                "ctrl_key" => data.ctrl_key = value.extract()?,
+                "shift_key" => data.shift_key = value.extract()?,
+                "alt_key" => data.alt_key = value.extract()?,
+                "meta_key" => data.meta_key = value.extract()?,
+                "repeat" => data.repeat = value.extract()?,
+                "form_data" => {
+                    data.form_data = value
+                        .extract::<Option<Bound<'_, PyDict>>>()?
+                        .map(Bound::unbind);
+                }
+                "files" => data.files = value.extract()?,
+                "text" => data.text = value.extract()?,
+                "data_types" => data.data_types = value.extract()?,
+                other => {
+                    return Err(PyTypeError::new_err(format!(
+                        "Event has no field {other:?} that can be set"
+                    )));
+                }
+            }
+        }
+        Ok(data)
+    }
+
     fn set_modifiers(&mut self, mods: Modifiers) {
         self.ctrl_key = mods.contains(Modifiers::CONTROL);
         self.shift_key = mods.contains(Modifiers::SHIFT);
@@ -1245,6 +1318,7 @@ fn fire(
                     files: data.files.clone(),
                     text: data.text.clone(),
                     data_types: data.data_types.clone(),
+                    is_trusted: !data.synthetic,
                     flags: flags.clone(),
                 },
             ) else {

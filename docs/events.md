@@ -47,6 +47,7 @@ Clicks on a disabled control never reach listeners.
 | Field | Meaning |
 |---|---|
 | `type`, `target`, `current_target` | event type, element hit, element the listener is on (or matched) |
+| `is_trusted` | `False` for events made with `dispatch_event()` |
 | `key`, `code`, `repeat` | keyboard events |
 | `button`, `client_x`, `client_y` | mouse events |
 | `delta_x`, `delta_y` | `WHEEL`: how far the wheel turned, in pixels (a wheel notch is a "line" of 20 pixels), positive = down / right like `deltaY` in a browser; also `client_x`, `client_y` and the modifier keys. A trackpad reports its own pixel amounts. `None` on other events |
@@ -60,6 +61,20 @@ A `DROP` listener on an element (or an ancestor) makes it accept drops. Submitti
 
 App events have an `AppEvent` object: `THEME_CHANGED` has `theme`; `SETTING_CHANGED` has `key`, `value`;
 `NAVIGATED` is described in [Nested views](frames.md#the-navigated-event). `MARKDOWN_CHANGED` is described in [Markdown](markdown.md#task-lists), `LINK_CLICKED` in [Markdown](markdown.md#links-between-documents).
+
+## Synthetic events
+
+```python
+element.dispatch_event(EventType.CLICK)
+element.dispatch_event(EventType.WHEEL, delta_y=40, shift_key=True)   # False if a listener prevented it
+```
+
+Runs the listeners of the element and its ancestors, like `dispatchEvent` in a browser. It does **no default
+action** (a checkbox does not toggle, a form is not submitted) and `event.is_trusted` is `False`. The keyword
+arguments are fields of `Event`: `client_x`, `client_y`, `button`, `delta_x`, `delta_y`, `key`, `code`, `value`,
+`repeat`, `shift_key`, `ctrl_key`, `alt_key`, `meta_key`, `form_data`, `files`, `text`, `data_types`. Window and
+app events (`CLOSE_REQUESTED`, `THEME_CHANGED`, ...) cannot be dispatched. To act like a user, see
+[Testing](testing.md).
 
 ## Async handlers
 

@@ -20,6 +20,7 @@ Inline styles: :mod:`htmldesk.style`. Sound: :class:`Sound`, :func:`play_sound`,
 :func:`play_system_sound`. Animation: :func:`animate`, :func:`sequence`, :func:`parallel`, :mod:`htmldesk.animation`.
 """
 
+import os as _os
 from pathlib import Path as _Path
 
 from . import _aio, _app, _assets, _native, _theme
@@ -93,16 +94,26 @@ set_dev = _app.set_dev
 is_dev = _app.is_dev
 
 
-def run(renderer="auto", *, dev=None):
+def run(renderer="auto", *, dev=None, until=None):
     """Open the windows and run until the last one is closed or :func:`quit` is called.
 
     ``renderer``: ``"auto"`` (the CPU renderer for now: it benchmarked faster, see examples/dev/benchmark),
     ``"vulkan"`` (no fallback) or ``"cpu"``.
     ``dev=True`` turns dev mode on (see :func:`set_dev`; call that earlier to also check the
     pages of windows created before ``run()``).
+
+    In headless mode (:mod:`htmldesk.testing`) this returns as soon as nothing is left to do, or,
+    with ``until=``, once ``until()`` is true (time is simulated).
     """
     if dev is not None:
         _app.set_dev(dev)
+    if _app.headless:
+        from . import testing
+
+        testing._run(until)
+        return
+    if until is not None:
+        raise ValueError("until= works only in headless mode (htmldesk.testing)")
     try:
         _run(renderer)
     finally:
@@ -161,6 +172,11 @@ def remove_event_listener(types, callback):
     items = [types] if isinstance(types, EventType) else list(types)
     _app.listeners[:] = [e for e in _app.listeners if not (e[0] in items and e[1] is callback)]
 
+
+if _os.environ.get("HTMLDESK_HEADLESS", "").lower() in ("1", "true", "yes", "on"):
+    from . import testing as _testing
+
+    _testing._enable_for_process()
 
 __all__ = [
     "Animation",

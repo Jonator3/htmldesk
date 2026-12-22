@@ -225,6 +225,8 @@ def play_system_sound(sound, *, volume=1.0):
     ``False`` (and nothing breaks) when event sounds are off, the theme has no such sound, or
     there is no audio output. Dev mode says which."""
     name = _name(sound)
+    if _app.sound_hook is not None and _app.sound_hook(name):
+        return True
     if not system_sounds_enabled():
         _app.warn(f"system sound {name!r}: event sounds are switched off on this desktop")
         return False

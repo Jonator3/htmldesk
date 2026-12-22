@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import traceback
 from pathlib import Path
 
 from . import _aio, _app, _assets, _dev, _external, _frames, _markdown, _settings, _theme
@@ -121,6 +120,13 @@ class Window(_NativeWindow):
         _external.autoload(self.view)
         if show:
             self.show()
+
+    def show(self):
+        """Open the window (when ``htmldesk.run()`` is running, at once; otherwise when it starts).
+        A hidden window comes back; a closed one cannot be shown again."""
+        super().show()
+        if _app.open_hook is not None:
+            _app.open_hook(self)
 
     # --- page building --------------------------------------------------------------------
     def _context(self, data=None):
@@ -281,7 +287,7 @@ class Window(_NativeWindow):
                 try:
                     _aio.call_handler(callback, event)
                 except Exception:
-                    traceback.print_exc()
+                    _app.report_error()
 
     # --- nested views and navigation --------------------------------------------------------
     @property
@@ -433,6 +439,9 @@ class Window(_NativeWindow):
 
     def open_external(self, url):
         """Open ``url`` in the desktop's default program (the browser for web addresses)."""
+        if _app.url_hook is not None:
+            _app.url_hook(url)
+            return
         import webbrowser
 
         webbrowser.open(url)

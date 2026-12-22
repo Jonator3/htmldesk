@@ -19,6 +19,14 @@ stylesheets: list[tuple[str, Any]] = []
 #: Listeners for app-wide events (``htmldesk.add_event_listener``): (type, callback, once).
 listeners: list[tuple[Any, Any, bool]] = []
 
+#: Headless mode (``htmldesk.testing``), and what it takes over from the real app.
+headless = False
+error_hook: Any = None  # error -> None: collects errors of handlers instead of only printing them
+warn_hook: Any = None  # message -> None
+sound_hook: Any = None  # name or path -> True when the sound must not be played
+open_hook: Any = None  # window -> None: after show() opened it (headless testing)
+url_hook: Any = None  # url -> None: instead of opening the desktop's browser
+
 app_id = None
 _dev = os.environ.get("HTMLDESK_DEV", "").lower() in ("1", "true", "yes", "on")
 _native._set_dev(_dev)
@@ -37,7 +45,23 @@ def is_dev():
     return _dev
 
 
+def report_error(error=None):
+    """An exception in a handler or callback: print it and keep running. Without an argument,
+    call it inside ``except``."""
+    import sys
+    import traceback
+
+    if error_hook is not None:
+        error_hook(sys.exc_info()[1] if error is None else error)
+    elif error is None:
+        traceback.print_exc()
+    else:
+        traceback.print_exception(type(error), error, error.__traceback__)
+
+
 def warn(message):
+    if warn_hook is not None:
+        warn_hook(message)
     if _dev:
         import sys
 

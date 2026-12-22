@@ -39,10 +39,9 @@ import itertools
 import math
 import re
 import sys
-import traceback
 from typing import Any
 
-from . import _aio, _native
+from . import _aio, _app, _native
 from .style import Style, _num
 
 __all__ = [
@@ -504,7 +503,7 @@ class Animation:
                 if inspect.iscoroutine(result):
                     _aio.spawn(result)
             except Exception:
-                traceback.print_exc()
+                _app.report_error()
 
     def __await__(self):
         if self._done:
@@ -661,7 +660,7 @@ class _Call(Animation):
             if inspect.iscoroutine(result):
                 _aio.spawn(result)
         except Exception:
-            traceback.print_exc()
+            _app.report_error()
 
 
 # ---------------------------------------------------------------------------------------------

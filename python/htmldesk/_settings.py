@@ -4,7 +4,6 @@ import json
 import os
 import re
 import tempfile
-import traceback
 
 from . import _aio, _app
 from ._events import AppEvent, EventType
@@ -299,7 +298,7 @@ def _bind(element, key):
             if event.type is EventType.CHANGE:
                 _write_field(element, settings[key])
         except Exception:
-            traceback.print_exc()
+            _app.report_error()
 
     if kind == "checkbox":
         events = [EventType.CLICK, EventType.CHANGE]
@@ -324,7 +323,7 @@ def _emit(type, **fields):
             try:
                 _aio.call_handler(callback, event)
             except Exception:
-                traceback.print_exc()
+                _app.report_error()
 
 
 #: The one settings object (``htmldesk.settings``). ``theme`` is always defined: "light", "dark",

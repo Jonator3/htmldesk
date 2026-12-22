@@ -32,10 +32,12 @@ fn register(collection: &mut Collection, fonts: &[&'static [u8]]) -> Vec<FamilyI
 
 /// A font context with the bundled fonts as the defaults for `sans-serif`, `system-ui` and
 /// `monospace`.
-pub fn font_context() -> FontContext {
+/// With `system_fonts` off (headless mode) only the bundled fonts exist, so layout and
+/// screenshots are the same on every machine.
+pub fn font_context(system_fonts: bool) -> FontContext {
     let mut collection = Collection::new(CollectionOptions {
         shared: false,
-        system_fonts: true,
+        system_fonts,
     });
     collection.register_fonts(Blob::new(Arc::new(BULLET_FONT) as _), None);
     let sans = register(&mut collection, SANS);

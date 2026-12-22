@@ -3,9 +3,8 @@
 import functools
 import html as _html
 import math
-import traceback
 
-from . import _aio, _markdown
+from . import _aio, _app, _markdown
 from ._events import EventType
 from ._system_sounds import SystemSound, play_system_sound
 from ._window import Window
@@ -95,6 +94,7 @@ class Dialog(Window):
 
         self._sound = _sound_for(sound)
         labels = list(buttons)
+        self._labels = labels
         self._values = list(buttons.values())
         self._default = _resolve_default(default, labels)
 
@@ -171,6 +171,29 @@ class Dialog(Window):
             self._future = _aio.loop().create_future()
         return self._future
 
+    def answer(self, value):
+        """Answer the open dialog from Python, as if the button with this value was pressed.
+        ``None`` closes it, like Escape."""
+        if value is None and not any(v is None for v in self._values):
+            self._press(None)
+            return
+        for candidate in self._values:
+            if candidate is value or candidate == value:
+                self._press(candidate)
+                return
+        raise ValueError(f"no button of this dialog returns {value!r}: {self._values}")
+
+    def press_button(self, label):
+        """Like :meth:`answer`, choosing the button by its label."""
+        if label not in self._labels:
+            raise KeyError(f"{label!r} is not one of the buttons: {self._labels}")
+        self._press(self._values[self._labels.index(label)])
+
+    def _press(self, value):
+        if self._finished or not self.is_open:
+            raise RuntimeError("the dialog is not open")
+        self._pressed(value, None)
+
     def _finish(self, value):
         if self._finished:
             return
@@ -181,7 +204,7 @@ class Dialog(Window):
             try:
                 self._callback(value)
             except Exception:
-                traceback.print_exc()
+                _app.report_error()
 
     def _pressed(self, value, event):
         self._finish(value)

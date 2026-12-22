@@ -78,9 +78,11 @@ Where to go next (all in [docs/](https://github.com/Jonator3/htmldesk/blob/main/
 | [Animations](https://github.com/Jonator3/htmldesk/blob/main/docs/animation.md) | `animate()`, easings, sequences, presets |
 | [Themes and settings](https://github.com/Jonator3/htmldesk/blob/main/docs/themes-settings.md) | light/dark, CSS variables, saved settings |
 | [Sound](https://github.com/Jonator3/htmldesk/blob/main/docs/sound.md) | app sounds and desktop system sounds |
+| [Testing your app](https://github.com/Jonator3/htmldesk/blob/main/docs/testing.md) | headless windows, simulated input and time (`htmldesk.testing`) |
 | [Roadmap](https://github.com/Jonator3/htmldesk/blob/main/docs/roadmap.md) | what exists, what is planned, known limits |
 
-More programs to read and run are in `examples/` (`first_app`, `navigation`, `markdown`, `animation`).
+More programs to read and run are in `examples/` (`first_app`, `navigation`, `markdown`, `animation`,
+`testing`).
 
 ## Development
 

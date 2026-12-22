@@ -20,6 +20,8 @@ import re
 import urllib.parse
 import urllib.request
 
+from . import _app
+
 NO_NAVIGATION = "no_navigation"
 FLAG = "allow_external_links"
 SCHEMES = ("http", "https", "mailto")
@@ -222,6 +224,8 @@ def autoload(root):
 
 
 def _fetch(url):
+    if _app.headless:
+        raise ValueError("outside addresses are not loaded in headless mode")
     request = urllib.request.Request(url, headers={"User-Agent": "htmldesk"})
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         kind = (response.headers.get_content_type() or "").lower()

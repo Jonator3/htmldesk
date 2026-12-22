@@ -6,9 +6,8 @@ iteration on the same thread. So coroutines can use elements directly, with no l
 """
 
 import asyncio
-import traceback
 
-from . import _native
+from . import _app, _native
 
 _loop = None
 
@@ -27,7 +26,7 @@ def _report(task):
         return
     error = task.exception()
     if error is not None:
-        traceback.print_exception(type(error), error, error.__traceback__)
+        _app.report_error(error)
 
 
 def spawn(coro):

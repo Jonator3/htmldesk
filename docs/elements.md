@@ -47,6 +47,11 @@ Some behaviour is switched on with an attribute on the element (it applies to th
 
 Set it in the view or from Python: `element.set_attribute("allow_external_links", "")`.
 
+## Events
+
+`add_event_listener`, `remove_event_listener` and `dispatch_event` (run the listeners without input): see
+[Events](events.md#synthetic-events).
+
 ## Tree editing
 
 `parent_element`, `children`, `first_element_child`, `last_element_child`, `next_element_sibling`,

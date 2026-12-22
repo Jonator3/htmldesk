@@ -16,6 +16,8 @@ page or in two views, and blocked outside addresses (`http:` and other non-local
 |---|---|
 | `HTMLDESK_DEV=1` | dev mode |
 | `HTMLDESK_AUDIO=null` | silent audio device |
+| `HTMLDESK_HEADLESS=1` | run without a display, see [Testing](testing.md) |
+| `HTMLDESK_UPDATE_SNAPSHOTS=1` | `assert_screenshot` saves new expected pictures |
 | `HTMLDESK_SOUND_THEME`, `HTMLDESK_SOUND_DIRS`, `HTMLDESK_SOUND_EVENTS=0` | [system sounds](sound.md#troubleshooting) |
 | `HTMLDESK_AA`, `HTMLDESK_PRESENT` | experimental rendering switches; they will be removed |
 
@@ -33,7 +35,7 @@ the last call as `(gap_ms, draw_ms)` pairs. `examples/dev/benchmark/bench.py` me
 ```bash
 python -m unittest discover -s tests -v       # headless: API, @on, dialogs, async, docs
 python -m unittest tests.test_docs            # only the documentation checks
-tests/gui/run.sh                              # real windows in a virtual display
+tests/gui/run.sh                              # real windows in a virtual display (includes headless vs real)
 ```
 
 `tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`

@@ -4,7 +4,7 @@ htmldesk builds desktop GUIs from **HTML and CSS views** and **Python event hand
 [Blitz](https://github.com/DioxusLabs/blitz) engine inside a native window: no browser, no JavaScript,
 no web server, nothing loaded from outside the app folder.
 
-> Status: alpha. Phases 0-6 are implemented (see the [roadmap](roadmap.md)).
+> Status: alpha. Phases 0-7 are implemented (see the [roadmap](roadmap.md)).
 
 ## Start here
 
@@ -26,7 +26,8 @@ no web server, nothing loaded from outside the app folder.
 | [Images and animation loops](animation-images.md) | `<img>`, formats, hand-written animation loops |
 | [Themes and settings](themes-settings.md) | light/dark, CSS variables, saved settings |
 | [Sound](sound.md) | app sounds and desktop system sounds |
-| [Development and testing](development.md) | dev mode, environment variables, running the tests |
+| [Testing your app](testing.md) | `htmldesk.testing`: headless windows, simulated input and time, screenshots |
+| [Development](development.md) | dev mode, environment variables, running htmldesk's own tests |
 | [Roadmap](roadmap.md) | what exists, what is planned, known limits |
 
 ## Conventions

@@ -8,7 +8,7 @@ import asyncio
 import sys
 from pathlib import Path
 
-from . import _native
+from . import _app, _native
 from ._native import SoundError
 
 _app_dir = None
@@ -83,6 +83,8 @@ class Sound:
 
     def play(self):
         """Start from the beginning, or carry on when paused. Does nothing while playing."""
+        if _app.sound_hook is not None and _app.sound_hook(str(self._path)):
+            return
         self._core.play()
 
     def pause(self):

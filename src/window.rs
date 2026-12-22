@@ -128,7 +128,7 @@ pub struct PyWindowCore {
 }
 
 impl PyWindowCore {
-    fn state(&self) -> PyResult<Rc<WindowState>> {
+    pub(crate) fn state(&self) -> PyResult<Rc<WindowState>> {
         self.state
             .borrow()
             .clone()
@@ -192,7 +192,7 @@ impl PyWindowCore {
             html_parser_provider: Some(Arc::new(HtmlProvider) as _),
             net_provider: Some(Arc::new(LocalProvider::new(root))),
             base_url,
-            font_ctx: Some(crate::fonts::font_context()),
+            font_ctx: Some(crate::fonts::font_context(!crate::headless::enabled())),
             ..Default::default()
         };
         let doc = HtmlDocument::from_html(html, config).into_inner();
@@ -229,6 +229,10 @@ impl PyWindowCore {
         }
         state.phase.set(Phase::Open);
         *state.owner.borrow_mut() = Some(slf.clone().into_any().unbind());
+        if crate::headless::enabled() {
+            crate::headless::open(state);
+            return Ok(());
+        }
         RT.with(|rt| rt.borrow_mut().pending_open.push(state));
         wake();
         Ok(())

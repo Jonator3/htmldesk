@@ -13,19 +13,19 @@ Status as of 2026-12-22.
 | 4 | `<iframe>` views, links with `target`, `navigate`/`back`/`forward`, controllers | [Nested views](frames.md) |
 | 5 | `<md>` tag, `element.markdown`, `Dialog(markdown=True)` | [Markdown](markdown.md) |
 | 6 | `animate()`, easings, sequences, parallel groups, presets (fade, slide, pop, shake, pulse) | [Animations](animation.md) |
+| 7 | `htmldesk.testing`: headless windows, simulated input and time, screenshots, pytest fixture | [Testing](testing.md) |
 
 ## Planned
 
 | Phase | Contents |
 |---|---|
-| 7 | Testing helpers: run an app headless and drive it with simulated clicks, typing and wheel input (`htmldesk.testing`) (next) |
-| 8 | Tray icon and menu |
+| 8 | Tray icon and menu (next) |
 | 9 | System notifications (desktop pop-ups with actions, answered in Python) |
 
 Separate from the phases, before a public release: polish (dev tools such as hot reload and an inspector, more
 docs and tests), claiming the `htmldesk` name on PyPI, and Linux wheels.
 
-Not available today: markdown emoji, math and mermaid, pause/resume of animations, headless testing helpers, tray icons, system notifications.
+Not available today: markdown emoji, math and mermaid, pause/resume of animations, tray icons, system notifications.
 
 ## Known limits
 
@@ -37,4 +37,5 @@ Not available today: markdown emoji, math and mermaid, pause/resume of animation
 - Links and forms do not navigate by `method`/`action`; `NAVIGATED` is a window event, not a module-level one.
 - `renderer="auto"` means the CPU renderer for now.
 - A handler that blocks freezes the window.
+- The Space key does not toggle a focused checkbox or press a focused button yet.
 - Alpha: the API can still change. htmldesk is licensed under GPL-3.0-or-later (see `LICENSE`).
