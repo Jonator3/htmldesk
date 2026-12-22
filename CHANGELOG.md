@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/Jonator3/htmldesk/compare/v0.1.0...v0.2.0) (2026-12-22)
+
+
+### Features
+
+* add headless testing with simulated input ([e5e1d49](https://github.com/Jonator3/htmldesk/commit/e5e1d49e3e40974805da7c0422ebb77f06282b4c))
+
+
+### Bug Fixes
+
+* ignore an external image whose preview was redrawn while it loaded ([954fa83](https://github.com/Jonator3/htmldesk/commit/954fa83e7c4e740dadbc5fc0ffa448bb989c516d))
+
 ## [0.1.0](https://github.com/Jonator3/htmldesk/compare/v0.0.4...v0.1.0) (2026-12-20)
 
 
