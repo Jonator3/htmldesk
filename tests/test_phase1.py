@@ -6,6 +6,7 @@ import os
 import struct
 import tempfile
 import unittest
+import unittest.mock
 import zlib
 from pathlib import Path
 
@@ -168,6 +169,11 @@ class ThemeTest(Views):
         self.assertEqual(w.query_selector("html").get_attribute("data-theme"), "solarized")
 
     def test_app_listener(self):
+        # a light desktop, whatever the developer's is: switching to "dark" must be a change
+        for name in ("_system", "_last"):
+            desktop = unittest.mock.patch.object(htmldesk._theme, name, "light")
+            desktop.start()
+            self.addCleanup(desktop.stop)
         seen = []
         fn = lambda e: seen.append(e.theme)
         htmldesk.add_event_listener(EventType.THEME_CHANGED, fn)

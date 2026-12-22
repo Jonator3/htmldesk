@@ -12,9 +12,10 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
-from htmldesk import Dialog, EventType, Window
+from htmldesk import Dialog, EventType, Window, _theme
 
 PAGE = """<!DOCTYPE html>
 <html data-theme="light"><body>
@@ -25,6 +26,9 @@ PAGE = """<!DOCTYPE html>
 
 class ApiTest(unittest.TestCase):
     def setUp(self):
+        desktop = unittest.mock.patch.object(_theme, "_system", "light")  # not the developer's theme
+        desktop.start()
+        self.addCleanup(desktop.stop)
         self.window = Window(html=PAGE, show=False)
         self.view = self.window.view
 
