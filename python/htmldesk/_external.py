@@ -21,17 +21,13 @@ import urllib.parse
 import urllib.request
 
 from . import _app
+from ._icons import icon
 
 NO_NAVIGATION = "no_navigation"
 FLAG = "allow_external_links"
 SCHEMES = ("http", "https", "mailto")
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 TIMEOUT = 15
-
-WARNING_ICON = (
-    '<svg class="htmldesk-ext-icon" viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">'
-    '<path fill="currentColor" fill-rule="evenodd" d="%s"/></svg>'
-) % """M 23 21 L 12 2.5 L 1 21 Z M 10.9 9 L 13.1 9 L 12.7 15.5 L 11.3 15.5 Z M 12 16.6 A 1.3 1.3 0 0 1 13.3 17.9 A 1.3 1.3 0 0 1 12 19.2 A 1.3 1.3 0 0 1 10.7 17.9 A 1.3 1.3 0 0 1 12 16.6 Z"""
 
 #: Always trusted, any of http and https. Everything else must be https and listed.
 BUILTIN_TRUSTED = ("localhost", "127.0.0.1")
@@ -173,7 +169,7 @@ def _placeholder(url, alt):
         return (f'<span class="htmldesk-ext-img loaded" data-src="{_esc(url)}" data-alt="{_esc(alt)}">'
                 f'<img src="{_esc(cached)}" alt="{_esc(alt)}" title="{_esc(url)}"></span>')
     return (f'<span class="htmldesk-ext-img" data-src="{_esc(url)}" data-alt="{_esc(alt)}"{auto}>'
-            f'{WARNING_ICON}<span class="htmldesk-ext-text"><b>External image</b> <code>{_esc(url)}</code></span>'
+            f'{icon("warning", css_class="htmldesk-ext-icon")}<span class="htmldesk-ext-text"><b>External image</b> <code>{_esc(url)}</code></span>'
             f'<button class="htmldesk-ext-load" type="button">Load image</button></span>')
 
 

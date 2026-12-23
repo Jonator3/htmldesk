@@ -23,6 +23,7 @@ no web server, nothing loaded from outside the app folder.
 | [Nested views and navigation](frames.md) | `<iframe>`, links, `navigate()`, history, frame controllers |
 | [Markdown](markdown.md) | the `<md>` tag, `element.markdown`, markdown dialogs |
 | [Animations](animation.md) | `animate()`, easings, sequences, parallel groups, presets |
+| [Default icons](icons.md) | the shipped icons, `htmldesk.icon()`, `{{ icons.name }}` |
 | [Images and animation loops](animation-images.md) | `<img>`, formats, hand-written animation loops |
 | [Themes and settings](themes-settings.md) | light/dark, CSS variables, saved settings |
 | [Sound](sound.md) | app sounds and desktop system sounds |

@@ -45,6 +45,9 @@ class Gallery(Window):
         task = self.tasks.get(name)
         return task is not None and not task.done()
 
+    def button_label(self, button, icon, text):
+        self[button].inner_html = f"{htmldesk.icon(icon)} {text}"
+
     # --- gallery: set `src`, fade with opacity --------------------------------------------------
     @on(EventType.CLICK, selector=".thumb")
     def show_picture(self, e):
@@ -77,9 +80,9 @@ class Gallery(Window):
     def toggle_ball(self, e):
         if self.running("ball"):
             self.stop("ball")
-            self["ball-toggle"].inner_text = "Start"
+            self.button_label("ball-toggle", "play", "Start")
         else:
-            self["ball-toggle"].inner_text = "Stop"
+            self.button_label("ball-toggle", "stop", "Stop")
             self.start("ball", self.bounce_ball())
 
     async def bounce_ball(self):
@@ -108,9 +111,9 @@ class Gallery(Window):
     def toggle_coin(self, e):
         if self.running("coin"):
             self.stop("coin")
-            self["coin-toggle"].inner_text = "Spin"
+            self.button_label("coin-toggle", "play", "Spin")
         else:
-            self["coin-toggle"].inner_text = "Stop"
+            self.button_label("coin-toggle", "stop", "Stop")
             self.start("coin", self.spin_coin())
 
     async def spin_coin(self):
@@ -126,9 +129,9 @@ class Gallery(Window):
         gear = self["gear"]
         if self.gear is not None and self.gear.playing:
             self.gear.cancel()
-            self["gear-toggle"].inner_text = "Rotate"
+            self.button_label("gear-toggle", "refresh", "Rotate")
         else:
-            self["gear-toggle"].inner_text = "Stop"
+            self.button_label("gear-toggle", "stop", "Stop")
             # 4 seconds per turn, forever; a new start continues from angle 0
             self.gear = animate(gear, rotate=(0, 360), duration=4, easing="linear", repeat=math.inf)
 

@@ -71,6 +71,7 @@ Where to go next (all in [docs/](https://github.com/Jonator3/htmldesk/blob/main/
 | [Concepts](https://github.com/Jonator3/htmldesk/blob/main/docs/concepts.md) | how views, windows, events and the DOM fit together |
 | [Windows and dialogs](https://github.com/Jonator3/htmldesk/blob/main/docs/windows.md) | `Window`, `Dialog`, `run()`, window options |
 | [Views and templates](https://github.com/Jonator3/htmldesk/blob/main/docs/templates.md) | templates, CSS, images, what loads from where |
+| [Default icons](https://github.com/Jonator3/htmldesk/blob/main/docs/icons.md) | the shipped icons, `htmldesk.icon()`, `{{ icons.name }}` |
 | [Events](https://github.com/Jonator3/htmldesk/blob/main/docs/events.md) | `@on`, `Event` fields, async handlers, forms, drag and drop |
 | [Elements and styles](https://github.com/Jonator3/htmldesk/blob/main/docs/elements.md) | the element API and `Style` |
 | [Nested views and navigation](https://github.com/Jonator3/htmldesk/blob/main/docs/frames.md) | `<iframe>`, links, `navigate()`, history |

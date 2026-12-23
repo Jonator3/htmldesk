@@ -126,7 +126,7 @@ class Settings(Frame):
             for d in htmldesk.get_trusted_domains(True)[:2]
         ) + "".join(
             f'<li><span class="name">{html.escape(d)}</span>'
-            f'<button class="remove-domain" data-domain="{html.escape(d)}">Remove</button></li>'
+            f'<button class="remove-domain" data-domain="{html.escape(d)}">{htmldesk.icon("delete", 16)} Remove</button></li>'
             for d in htmldesk.get_trusted_domains()
         )
         self["domains"].inner_html = rows

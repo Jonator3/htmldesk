@@ -6,13 +6,33 @@ import math
 
 from . import _aio, _app, _markdown
 from ._events import EventType
+from ._icons import icon as _icon
 from ._system_sounds import SystemSound, play_system_sound
 from ._window import Window
 
 
-def _sound_for(sound):
+_ICON_SOUNDS = {
+    "question": SystemSound.QUESTION,
+    "info": SystemSound.INFORMATION,
+    "warning": SystemSound.WARNING,
+    "error": SystemSound.ERROR,
+}
+
+
+def _icon_for(icon, sound):
+    """``True``: the icon that matches the sound."""
+    if icon is True:
+        return next((name for name, s in _ICON_SOUNDS.items() if s == sound), "question")
+    if icon is False or icon is None:
+        return None
+    if isinstance(icon, str):
+        return icon
+    raise TypeError("icon must be True, None or the name of a default icon")
+
+
+def _sound_for(sound, icon=True):
     if sound is True:
-        return SystemSound.QUESTION
+        return _ICON_SOUNDS.get(icon if isinstance(icon, str) else None, SystemSound.QUESTION)
     if sound is False or sound is None:
         return None
     if isinstance(sound, SystemSound):
@@ -56,8 +76,12 @@ class Dialog(Window):
     ``markdown=True`` shows the text as GitHub-flavoured markdown (bold, lists, code, links...);
     raw HTML in it is shown as plain text.
 
+    ``icon`` is shown left of the text: the name of a default icon (``"info"``, ``"warning"``,
+    ``"error"``, ``"question"``, ``"success"``, ... see ``htmldesk.icon_names()``) or ``None`` for
+    none. ``True`` (the default) picks the one that matches ``sound``, else "question".
+
     ``sound`` is played when the dialog opens: ``True`` (the default) is the desktop's
-    "question" sound, a ``SystemSound`` such as ``SystemSound.WARNING`` picks another, and
+    sound that matches ``icon`` (else the "question" sound), a ``SystemSound`` such as ``SystemSound.WARNING`` picks another, and
     ``False`` is silent. It plays nothing when the desktop has event sounds off.
 
     The window fits its content: the width is measured from the text and buttons (between
@@ -77,6 +101,7 @@ class Dialog(Window):
         width=None,
         height=None,
         sound=True,
+        icon=True,
     ):
         if not isinstance(text, str):
             raise TypeError("the dialog text must be a str")
@@ -92,7 +117,9 @@ class Dialog(Window):
         if parent is not None and not isinstance(parent, Window):
             raise TypeError("parent must be a Window")
 
-        self._sound = _sound_for(sound)
+        self._sound = _sound_for(sound, icon)
+        icon_name = _icon_for(icon, self._sound)
+        icon_svg = None if icon_name is None else _icon(icon_name, 36)
         labels = list(buttons)
         self._labels = labels
         self._values = list(buttons.values())
@@ -110,12 +137,17 @@ class Dialog(Window):
             text_html = _markdown.render(text, safe=True)
         else:
             text_class, text_attrs, text_html = "htmldesk-dialog-text", "", _html.escape(text)
+        text_block = f'<div class="{text_class}" id="text"{text_attrs}>{text_html}</div>'
+        if icon_svg is not None:
+            text_block = (
+                f'<div class="htmldesk-dialog-body"><div class="htmldesk-dialog-icon {_html.escape(icon_name)}">'
+                f"{icon_svg}</div>{text_block}</div>"
+            )
         # The look comes from the default theme (the .htmldesk-dialog classes), so it follows
         # the current theme and global stylesheets; the page itself is only structure.
         page = (
             f'<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="{_BODY}">'
-            f'<div class="htmldesk-dialog"><div class="{text_class}" id="text"{text_attrs}>'
-            f"{text_html}</div>"
+            f'<div class="htmldesk-dialog">{text_block}'
             f'<div class="htmldesk-dialog-buttons" id="buttons">{buttons_html}</div>'
             f"</div></body></html>"
         )

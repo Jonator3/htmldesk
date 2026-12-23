@@ -9,7 +9,7 @@ PAGE = """<!DOCTYPE html>
 <html><body>
   <form id="new"><input id="text" name="text" type="text"> <button id="add">Add</button></form>
   <ul id="items"></ul>
-  <button id="clear">Clear all</button>
+  <button id="clear">""" + htmldesk.icon("delete", 16) + """ Clear all</button>
   <p id="status">0 items</p>
 </body></html>"""
 
@@ -34,7 +34,7 @@ class Todo(Window):
 
     @on(EventType.CLICK, "clear")
     async def clear(self, event):
-        if await Dialog("Remove every item?", parent=self).show():
+        if await Dialog("Remove every item?", parent=self, icon="warning").show():
             self["items"].inner_html = ""
             self._count()
             self["status"].inner_text += " (cleared)"

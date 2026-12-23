@@ -24,16 +24,18 @@ from the `data` you pass. Save as `views/index.html`:
   <h1>{{ title }}</h1>
   <form id="add-form">
     <input type="text" id="text" name="text" placeholder="New task">
-    <button type="submit">Add</button>
+    <button type="submit">{{ icons.add }} Add</button>
   </form>
   <ul id="tasks">
     {% for task in tasks %}<li>{{ task }}</li>{% endfor %}
   </ul>
   <p id="status">{{ tasks | length }} tasks</p>
-  <button id="quit">Quit</button>
+  <button id="quit">{{ icons.close }} Quit</button>
 </body>
 </html>
 ```
+
+`{{ icons.add }}` is one of the [default icons](icons.md).
 
 No JavaScript and no `onclick`: the page is only structure and style. Give an `id` to every element
 Python needs to reach. Colours such as `var(--muted)` come from the default theme
