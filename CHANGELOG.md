@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/Jonator3/htmldesk/compare/v0.5.0...v0.5.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* add missing third-party licence texts ([e8bc3f6](https://github.com/Jonator3/htmldesk/commit/e8bc3f64585c119d9e324483efffc1efc8d57fbf))
+* use the system's sound library instead of bundling one ([9048e03](https://github.com/Jonator3/htmldesk/commit/9048e034102deaf0f09f348f11562d5b6e7784dd))
+
 ## [0.5.0](https://github.com/Jonator3/htmldesk/compare/v0.4.0...v0.5.0) (2026-12-23)
 
 
