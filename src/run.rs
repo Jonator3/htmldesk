@@ -27,7 +27,7 @@ use winit_core::window::{Theme, Window, WindowAttributes, WindowId};
 
 use crate::document::GuiDocument;
 use crate::window::{APP_ID, DEFAULT_ICON, Phase, RT, Wake, WindowState, notify_closed, set_proxy};
-use crate::{aio, anim, pyapi, tray};
+use crate::{aio, anim, notify, pyapi, tray};
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Renderer {
@@ -309,7 +309,11 @@ impl<R: WindowRenderer + 'static> GuiApp<R> {
         let none_queued = RT.with(|rt| rt.borrow().pending_open.is_empty());
         // With asyncio work pending (a timer that will show a window again, say) keep going,
         // and also while a tray is shown (its menu can open windows).
-        if self.inner.windows.is_empty() && none_queued && !aio::needs_pump() && !tray::keeps_alive()
+        if self.inner.windows.is_empty()
+            && none_queued
+            && !aio::needs_pump()
+            && !tray::keeps_alive()
+            && !notify::keeps_alive()
         {
             el.exit();
         }
@@ -441,6 +445,22 @@ impl<R: WindowRenderer + 'static> ApplicationHandler for GuiApp<R> {
                 }
             });
             aio::note_handler_ran();
+        }
+        // What the user did with notifications, and: is there still a window to answer to?
+        if notify::has_events() || notify::waiting() {
+            Python::attach(|py| {
+                let result = py.import("htmldesk._notify").and_then(|m| {
+                    if notify::has_events() {
+                        m.call_method0("_poll")?;
+                    }
+                    m.call_method0("_check_host")?.is_truthy()
+                });
+                match result {
+                    Ok(true) => aio::note_handler_ran(),
+                    Ok(false) => {}
+                    Err(err) => err.print(py),
+                }
+            });
         }
         self.process_commands(el);
         // Animations step here, without the GIL; Python only hears about what needs it (finished animations,

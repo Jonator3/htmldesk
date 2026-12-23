@@ -13,6 +13,7 @@ folder. Linux only for now.
 - Animations from Python (`animate()`, easings, sequences), running in the native core
 - Sound, dialogs, several windows
 - A system tray icon with a menu built in Python ([docs/tray.md](docs/tray.md))
+- Desktop notifications with buttons answered in Python ([docs/notifications.md](docs/notifications.md))
 
 ## Install
 

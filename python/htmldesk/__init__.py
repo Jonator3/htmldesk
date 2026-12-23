@@ -18,13 +18,13 @@ App-wide settings live on the module: :func:`set_app_id`, :func:`set_icon`, :fun
 :data:`settings`, :data:`globals`, :func:`add_stylesheet`, :func:`set_dev`, :func:`set_volume`.
 Default icons: :func:`icon`, :func:`icon_path`, :func:`icon_names`.
 Inline styles: :mod:`htmldesk.style`. Sound: :class:`Sound`, :func:`play_sound`,
-:func:`play_system_sound`. Animation: :func:`animate`, :func:`sequence`, :func:`parallel`, :mod:`htmldesk.animation`.
+:func:`play_system_sound`. Notifications: :func:`notify`, :class:`Notification`. Animation: :func:`animate`, :func:`sequence`, :func:`parallel`, :mod:`htmldesk.animation`.
 """
 
 import os as _os
 from pathlib import Path as _Path
 
-from . import _aio, _app, _assets, _native, _theme, _tray
+from . import _aio, _app, _assets, _native, _notify, _theme, _tray
 from . import _settings as _settings_module
 from ._events import AppEvent, EventType
 from ._native import Element, Event, TemplateError, View
@@ -77,6 +77,14 @@ from .animation import (
 )
 from ._frames import Frame
 from ._icons import icon, icon_names, icon_path
+from ._notify import (
+    Notification,
+    NotificationServer,
+    Urgency,
+    notification_capabilities,
+    notification_server,
+    notify,
+)
 from ._on import bind, on
 from ._tray import Menu, MenuItem, Submenu, Tray, TrayEvent
 from ._window import Window
@@ -98,7 +106,8 @@ is_dev = _app.is_dev
 
 
 def quit():
-    """Close every window and tray; :func:`run` returns."""
+    """Close every window, tray and notification; :func:`run` returns."""
+    _notify._close_all()
     _tray._hide_all()
     _quit()
 
@@ -129,6 +138,7 @@ def run(renderer="auto", *, dev=None, until=None):
         _run(renderer)
     finally:
         _tray._hide_all()  # nobody would answer the menu any more
+        _notify._close_all()
         animation._clear()  # animations do not outlive the window loop
 
 
@@ -211,6 +221,12 @@ __all__ = [
     "steps",
     "tween",
     "wait",
+    "Notification",
+    "NotificationServer",
+    "Urgency",
+    "notification_capabilities",
+    "notification_server",
+    "notify",
     "Menu",
     "MenuItem",
     "Submenu",

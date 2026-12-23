@@ -17,6 +17,7 @@ page or in two views, and blocked outside addresses (`http:` and other non-local
 | `HTMLDESK_DEV=1` | dev mode |
 | `HTMLDESK_AUDIO=null` | silent audio device |
 | `HTMLDESK_TRAY=null` | no [system tray](tray.md) icon |
+| `HTMLDESK_NOTIFY=null` | no [notifications](notifications.md) |
 | `HTMLDESK_HEADLESS=1` | run without a display, see [Testing](testing.md) |
 | `HTMLDESK_UPDATE_SNAPSHOTS=1` | `assert_screenshot` saves new expected pictures |
 | `HTMLDESK_SOUND_THEME`, `HTMLDESK_SOUND_DIRS`, `HTMLDESK_SOUND_EVENTS=0` | [system sounds](sound.md#troubleshooting) |
@@ -29,7 +30,7 @@ the last call as `(gap_ms, draw_ms)` pairs. `examples/dev/benchmark/bench.py` me
 
 ## Development examples
 
-`examples/dev/` holds the programs used to develop and check each phase: `phase0` (events, text input), `phase2` (windows, dialogs, forms, async), `phase3` (DOM API, styles, sound), `phase4` (nested views), `phase5` (markdown), `phase6` (animations), `phase8` (system tray), `dragdrop_svg` (SVG and drops) and `benchmark`. The learning examples are `examples/first_app/` (the [first program](first-program.md)) `examples/navigation/` ([nested views](frames.md#example-walkthrough)), `examples/markdown/` ([markdown](markdown.md)) and `examples/animation/` ([images and animation](animation-images.md), [animations](animation.md)).
+`examples/dev/` holds the programs used to develop and check each phase: `phase0` (events, text input), `phase2` (windows, dialogs, forms, async), `phase3` (DOM API, styles, sound), `phase4` (nested views), `phase5` (markdown), `phase6` (animations), `phase8` (system tray), `phase9` (notifications), `dragdrop_svg` (SVG and drops) and `benchmark`. The learning examples are `examples/first_app/` (the [first program](first-program.md)) `examples/navigation/` ([nested views](frames.md#example-walkthrough)), `examples/markdown/` ([markdown](markdown.md)) and `examples/animation/` ([images and animation](animation-images.md), [animations](animation.md)).
 
 ## Tests
 
@@ -45,8 +46,9 @@ there first.
 
 `tests/gui/` holds only what needs a real window: real mouse and keyboard input, the window manager (dialog
 size, the close button), timing on a real screen, wake-ups from other threads, and a comparison of headless
-with real windows, and the [system tray](tray.md) against a stand-in panel on a private D-Bus. `tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`
-(`sudo pacman -S xorg-server-xvfb xdotool python-xlib`). The tray check also needs `pip install dbus-fast` and is
+with real windows, and the [system tray](tray.md) and
+[notifications](notifications.md) against stand-ins on a private D-Bus. `tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`
+(`sudo pacman -S xorg-server-xvfb xdotool python-xlib`). Those two need `pip install dbus-fast` and are
 skipped without it.
 
 Type stubs for the native classes are in `python/htmldesk/_native.pyi`; the package ships `py.typed`.

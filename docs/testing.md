@@ -135,6 +135,20 @@ No panel is needed (and none is used): the test plays its part.
 
 `tray_select` fails when the entry is missing, hidden or disabled. See [System tray](tray.md).
 
+## Notifications
+
+No notification server is needed (and none is used): the test plays its part.
+
+| Method | Does |
+|---|---|
+| `notifications`, `notification()` | the shown notifications; the newest one (fails when there is none) |
+| `notification_click(n=None)` | click the notification itself |
+| `notification_action(label, n=None)` | press one of its buttons |
+| `notification_dismiss(n=None)`, `notification_expire(n=None)` | the user closes it; its time runs out |
+
+`notification_server_capabilities` is what the pretended server can do; set it to `None` for a desktop
+without one. Sounds are recorded in `sounds_played`. See [Notifications](notifications.md).
+
 ## Time
 
 In a test session time is simulated and only moves when you say so. This covers `asyncio.sleep`, loop timers

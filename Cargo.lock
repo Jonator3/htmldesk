@@ -1715,6 +1715,7 @@ dependencies = [
  "resvg",
  "rodio",
  "selectors",
+ "serde",
  "stylo",
  "stylo_dom",
  "stylo_traits",
@@ -1725,6 +1726,7 @@ dependencies = [
  "winit-core",
  "winit-wayland",
  "winit-x11",
+ "zbus",
 ]
 
 [[package]]

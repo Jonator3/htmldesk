@@ -34,7 +34,7 @@ import time
 import unittest
 from pathlib import Path
 
-from . import _aio, _app, _native, _theme, _tray, animation
+from . import _aio, _app, _native, _notify, _theme, _tray, animation
 from . import _settings as _settings_module
 from ._native import Element
 from .dialog import Dialog
@@ -94,6 +94,35 @@ def _run(until=None):
         driver.wait_for(until)
 
 
+class _NotificationServer:
+    """Plays the desktop's notification server in a test session."""
+
+    def __init__(self, driver):
+        self.driver, self.last_id = driver, 0
+
+    def send(self, spec):
+        self._check()
+        if spec.replaces:
+            return spec.replaces
+        self.last_id += 1
+        return self.last_id
+
+    def close(self, ident):
+        self._check()
+
+    def capabilities(self):
+        self._check()
+        return self.driver.notification_server_capabilities
+
+    def info(self):
+        self._check()
+        return ("htmldesk-test", "htmldesk", "1", "1.2")
+
+    def _check(self):
+        if self.driver.notification_server_capabilities is None:
+            raise RuntimeError("no notification server")
+
+
 class Driver:
     """The simulated user of a headless app. :func:`headless` gives one; :class:`AppTestCase`
     has all its methods.
@@ -114,6 +143,10 @@ class Driver:
     dev = False
     #: Use the wall clock: :meth:`advance` really waits, and timers and animations run on their own.
     real_time = False
+    #: What the pretended notification server can do; ``None``: there is no server.
+    notification_server_capabilities: tuple[str, ...] | None = (
+        "actions", "body", "body-markup", "persistence",
+    )
 
     _started = False
 
@@ -151,6 +184,12 @@ class Driver:
         self._saved_loop = _aio._loop
         self._saved_trays = dict(_tray._shown)
         _tray._shown.clear()
+        # windows left over from before the session must not count as open ones
+        self._saved_windows = list(_app.windows)
+        _app.windows.clear()
+        self._saved_notifications = (dict(_notify._shown), _notify._fake)
+        _notify._shown.clear()
+        _notify._fake = _NotificationServer(self)
 
         _app.headless = True
         _app.error_hook = self.errors.append
@@ -215,6 +254,12 @@ class Driver:
             loop.close()
             _tray._hide_all()
             _tray._shown.update(self._saved_trays)
+            shown, _notify._fake = self._saved_notifications
+            _notify._shown.clear()
+            _notify._shown.update(shown)
+            _notify._update_waiting()
+            _app.windows.clear()
+            _app.windows.update(self._saved_windows)
             animation._clear()
             _native._anim_set_clock(None)
             _aio._loop = self._saved_loop
@@ -368,6 +413,54 @@ class Driver:
         tray._choose(item)
         self._after_input()
 
+    # --- notifications ------------------------------------------------------------------------
+    @property
+    def notifications(self):
+        """The shown notifications, oldest first. No server is involved: the test is it."""
+        return list(_notify._shown.values())
+
+    def notification(self):
+        """The newest shown notification; fails when there is none."""
+        if not _notify._shown:
+            raise AssertionError("no notification is shown")
+        return self.notifications[-1]
+
+    def _on_notification(self, notification):
+        notification = notification if notification is not None else self.notification()
+        if not notification.shown:
+            raise AssertionError(f"{notification!r} is not shown")
+        return notification
+
+    def notification_click(self, notification=None):
+        """Click the notification itself (its ``default``)."""
+        notification = self._on_notification(notification)
+        if notification.default is None:
+            notification._gone("dismissed")
+        else:
+            notification._action("default")
+        self._after_input()
+
+    def notification_action(self, label, notification=None):
+        """Press one of its buttons."""
+        notification = self._on_notification(notification)
+        labels = list(notification.actions)
+        if label not in labels:
+            raise AssertionError(f"{notification!r} has no action {label!r}: {labels}")
+        if "actions" not in (self.notification_server_capabilities or ()):
+            raise AssertionError("this server shows no actions")
+        notification._action(str(labels.index(label)))
+        self._after_input()
+
+    def notification_dismiss(self, notification=None):
+        """The user closes it."""
+        self._on_notification(notification)._gone("dismissed")
+        self._after_input()
+
+    def notification_expire(self, notification=None):
+        """Its time runs out."""
+        self._on_notification(notification)._gone("expired")
+        self._after_input()
+
     # --- time ---------------------------------------------------------------------------------
     def _in_loop(self):
         try:
@@ -380,6 +473,7 @@ class Driver:
         if self.real_time:
             _follow_wall_clock()
         worked = _native._headless_process()
+        worked |= _notify._check_host()
         _native._anim_step()
         animation._poll()
         worked |= _native._headless_process()

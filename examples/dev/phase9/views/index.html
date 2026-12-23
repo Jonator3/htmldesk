@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 16px; }
+  h1 { margin-top: 0; font-size: 20px; }
+  #log { height: 150px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 6px 6px 24px; }
+  button { margin-right: 6px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+  <h1>{{ icons.notification }} Notifications</h1>
+  <p>Notification server: <b id="server">{{ server }}</b></p>
+  <p>
+    <button id="simple">Simple</button>
+    <button id="ask">With buttons</button>
+    <button id="progress">Progress</button>
+    <button id="critical">Critical</button>
+    <button id="close">Close progress</button>
+  </p>
+  <ul id="log"></ul>
+</body>
+</html>

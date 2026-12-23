@@ -13,6 +13,7 @@ htmldesk is built from source: a Rust core (Blitz, PyO3) plus a Python package, 
 | Rust | 1.96 or newer (`rustc --version`) |
 | Resources | first build: several minutes, about 8 GB RAM, 5-10 GB disk for `target/` |
 | Audio (optional) | ALSA (`alsa-lib`). Without a sound device everything else works |
+| Notifications (optional) | a notification server, which desktops have, and a D-Bus session |
 | Tray (optional) | a desktop with a [system tray](tray.md) and a D-Bus session; GNOME needs the AppIndicator extension |
 
 ## Arch Linux

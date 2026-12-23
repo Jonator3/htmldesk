@@ -4,7 +4,7 @@ htmldesk builds desktop GUIs from **HTML and CSS views** and **Python event hand
 [Blitz](https://github.com/DioxusLabs/blitz) engine inside a native window: no browser, no JavaScript,
 no web server, nothing loaded from outside the app folder.
 
-> Status: alpha. Phases 0-8 are implemented (see the [roadmap](roadmap.md)).
+> Status: alpha. Phases 0-9 are implemented (see the [roadmap](roadmap.md)).
 
 ## Start here
 
@@ -22,6 +22,7 @@ no web server, nothing loaded from outside the app folder.
 | [Elements and styles](elements.md) | reading and changing the page: the element API and `Style` |
 | [Nested views and navigation](frames.md) | `<iframe>`, links, `navigate()`, history, frame controllers |
 | [System tray](tray.md) | `Tray`, its menu and events, keeping an app running without windows |
+| [Notifications](notifications.md) | `notify()`, `Notification`, buttons, updates, what desktops can do |
 | [Markdown](markdown.md) | the `<md>` tag, `element.markdown`, markdown dialogs |
 | [Animations](animation.md) | `animate()`, easings, sequences, parallel groups, presets |
 | [Default icons](icons.md) | the shipped icons, `htmldesk.icon()`, `{{ icons.name }}` |

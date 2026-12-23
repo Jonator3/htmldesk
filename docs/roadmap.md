@@ -15,17 +15,16 @@ Status as of 2026-12-23.
 | 6 | `animate()`, easings, sequences, parallel groups, presets (fade, slide, pop, shake, pulse) | [Animations](animation.md) |
 | 7 | `htmldesk.testing`: headless windows, simulated input and time, screenshots, pytest fixture | [Testing](testing.md) |
 | 8 | `Tray`: system tray icon and menu (Linux, StatusNotifierItem) | [System tray](tray.md) |
+| 9 | `Notification`, `notify()`: desktop notifications with buttons answered in Python | [Notifications](notifications.md) |
 
 ## Planned
 
-| Phase | Contents |
-|---|---|
-| 9 | System notifications (desktop pop-ups with actions, answered in Python) (next) |
+No further feature phases are planned yet.
 
 Separate from the phases, before a public release: polish (dev tools such as hot reload and an inspector, more
 docs and tests), claiming the `htmldesk` name on PyPI, and Linux wheels.
 
-Not available today: markdown emoji, math and mermaid, pause/resume of animations, system notifications.
+Not available today: markdown emoji, math and mermaid, pause/resume of animations, raising an open window from a notification.
 
 ## Known limits
 
@@ -39,5 +38,6 @@ Not available today: markdown emoji, math and mermaid, pause/resume of animation
 - A handler that blocks freezes the window.
 - The tray needs a desktop with a StatusNotifierItem tray (GNOME: an extension). Tried on KDE; other
   desktops are untested.
+- Notifications are tried on KDE and with `dunst`; other desktops are untested.
 - The Space key does not toggle a focused checkbox or press a focused button yet.
 - Alpha: the API can still change. htmldesk is licensed under GPL-3.0-or-later (see `LICENSE`).
