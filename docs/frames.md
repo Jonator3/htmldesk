@@ -68,7 +68,7 @@ holding the view's `<style>`/`<link>` elements and the inside of its `<body>`. C
 | `_blank` | ignored (dev warning) |
 
 `href` is relative to the view the link is written in. Other addresses (`http:`, `mailto:`, `#anchor`) do
-nothing. Only the primary mouse button follows a link.
+nothing, unless an element has [`allow_external_links`](markdown.md#external-links-and-images). Only the primary mouse button follows a link.
 
 ## Navigating from Python
 

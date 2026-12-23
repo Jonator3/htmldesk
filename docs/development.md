@@ -30,7 +30,25 @@ the last call as `(gap_ms, draw_ms)` pairs. `examples/dev/benchmark/bench.py` me
 
 ## Development examples
 
-`examples/dev/` holds the programs used to develop and check each phase: `phase0` (events, text input), `phase2` (windows, dialogs, forms, async), `phase3` (DOM API, styles, sound), `phase4` (nested views), `phase5` (markdown), `phase6` (animations), `phase8` (system tray), `phase9` (notifications), `dragdrop_svg` (SVG and drops) and `benchmark`. The learning examples are `examples/first_app/` (the [first program](first-program.md)) `examples/navigation/` ([nested views](frames.md#example-walkthrough)), `examples/markdown/` ([markdown](markdown.md)) and `examples/animation/` ([images and animation](animation-images.md), [animations](animation.md)).
+The programs in `examples/dev/` were used to develop and check each phase:
+
+| Folder | Shows |
+|---|---|
+| `phase0` | events, text input |
+| `phase2` | windows, dialogs, forms, async handlers |
+| `phase3` | DOM API, styles, sound |
+| `phase4` | nested views |
+| `phase5` | markdown |
+| `phase6` | animations |
+| `phase8` | system tray |
+| `phase9` | notifications |
+| `dragdrop_svg` | SVG and drops |
+| `benchmark` | DOM and drawing speed |
+
+The learning examples are `examples/first_app/` (the [first program](first-program.md)), `examples/navigation/`
+([nested views](frames.md#example-walkthrough)), `examples/markdown/` ([markdown](markdown.md)), `examples/animation/`
+([images and animation](animation-images.md), [animations](animation.md)) and `examples/testing/`
+([testing](testing.md)).
 
 ## Tests
 
@@ -45,11 +63,14 @@ click and type with [htmldesk.testing](testing.md), so they also run in CI. New 
 there first.
 
 `tests/gui/` holds only what needs a real window: real mouse and keyboard input, the window manager (dialog
-size, the close button), timing on a real screen, wake-ups from other threads, and a comparison of headless
-with real windows, and the [system tray](tray.md) and
-[notifications](notifications.md) against stand-ins on a private D-Bus. `tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`
-(`sudo pacman -S xorg-server-xvfb xdotool python-xlib`). Those two need `pip install dbus-fast` and are
-skipped without it.
+size, the close button), timing on a real screen, wake-ups from other threads, a comparison of headless with real
+windows, and the [system tray](tray.md) and [notifications](notifications.md) against stand-ins on a private D-Bus.
+`tests/gui/run.sh` needs `xorg-server-xvfb`, `xdotool` and `python-xlib`
+(`sudo pacman -S xorg-server-xvfb xdotool python-xlib`). The tray and notification checks also need
+`pip install dbus-fast` and are skipped without it.
+
+`tests/test_html_css.py` checks the [Supported HTML and CSS](html-css.md) page against the engine. When it fails after an
+update of Blitz, something started (or stopped) working: correct the page and the test.
 
 Type stubs for the native classes are in `python/htmldesk/_native.pyi`; the package ships `py.typed`.
 

@@ -5,7 +5,7 @@
 A theme is the value of `data-theme` on `<html>`. The default stylesheet defines CSS variables for
 `light` and `dark` and styles the form controls with them:
 
-`--bg --fg --muted --border --surface --hover --accent --accent-fg --danger --code-bg`
+`--bg --fg --muted --border --surface --hover --accent --accent-fg --danger --warning --success --code-bg`
 
 ```css
 .card { background: var(--surface); border: 1px solid var(--border); color: var(--fg); }

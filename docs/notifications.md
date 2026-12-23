@@ -53,7 +53,7 @@ timeout=None, sound=True, markup=False, category=None, resident=False)`
 
 Desktops differ. `htmldesk.notification_capabilities()` returns the server's capabilities as a set
 (`"actions"`, `"body-markup"`, `"persistence"`, `"sound"`, ...) and `htmldesk.notification_server()` its
-`name`, `vendor`, `version` and `spec_version`, or `None`.
+`name`, `vendor`, `version` and `spec_version` (a `NotificationServer`), or `None`.
 
 ```python
 if "actions" not in htmldesk.notification_capabilities():

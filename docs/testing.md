@@ -59,7 +59,7 @@ Create windows **inside** the test or the `with` block. A window shown before ca
 You do not call `htmldesk.run()` in a test: every input method returns after the handlers ran.
 In headless mode `htmldesk.run()` does not block: it returns when nothing is left to do right now, and
 `htmldesk.run(until=condition)` returns when `condition()` is true (it fails after 5 seconds). It raises
-`RuntimeError` when there is no window. `until=` is only allowed in headless mode.
+`RuntimeError` when there is no window and no [tray](tray.md). `until=` is only allowed in headless mode.
 
 ## What headless mode is
 

@@ -19,17 +19,23 @@ Status as of 2026-12-23.
 
 ## Planned
 
-No further feature phases are planned yet.
+No further feature phases are planned yet. Ideas and open work:
 
-Separate from the phases, before a public release: polish (dev tools such as hot reload and an inspector, more
-docs and tests), claiming the `htmldesk` name on PyPI, and Linux wheels.
+- Dev tools: hot reload of views and CSS, an element inspector
+- Native file dialogs, menus in windows
+- Ready-made packages for ARM (`aarch64`)
+- Later: Windows and macOS
 
-Not available today: markdown emoji, math and mermaid, pause/resume of animations, raising an open window from a notification.
+Not available today: markdown emoji, math and mermaid, pause/resume of animations, raising an open window from a
+notification.
 
 ## Known limits
 
 - Linux only; tested on Arch with KDE (Wayland). GNOME sound behaviour is unverified.
-- Blitz is a 0.3 beta: no real `<select>`; `EventType.RESIZE` is accepted but never sent.
+- Blitz is a 0.3 beta: some HTML and CSS is missing, such as `<select>`, `<progress>`, `placeholder`, `:has()` and
+  `filter` ([Supported HTML and CSS](html-css.md)).
+- `EventType.RESIZE` is accepted but never sent.
+- A running CSS `transition` or `@keyframes` animation redraws without a limit; `animate()` does not.
 - A CSS `background-image` that is an SVG is drawn once and not tiled.
 - `<iframe>` elements are parts of one page (shared CSS; not loaded from `inner_html`); frames have no default
   300x150 size.

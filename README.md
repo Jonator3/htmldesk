@@ -12,22 +12,18 @@ folder. Linux only for now.
 - A `<md>` tag for GitHub-flavoured markdown
 - Animations from Python (`animate()`, easings, sequences), running in the native core
 - Sound, dialogs, several windows
-- A system tray icon with a menu built in Python ([docs/tray.md](docs/tray.md))
-- Desktop notifications with buttons answered in Python ([docs/notifications.md](docs/notifications.md))
+- Tests without a display (`htmldesk.testing`)
+- A system tray icon with a menu built in Python ([docs/tray.md](https://github.com/Jonator3/htmldesk/blob/main/docs/tray.md))
+- Desktop notifications with buttons answered in Python ([docs/notifications.md](https://github.com/Jonator3/htmldesk/blob/main/docs/notifications.md))
 
 ## Install
 
-htmldesk is built from source (Rust core plus a Python package, joined by [maturin](https://www.maturin.rs)).
-You need Linux, Python 3.10 or newer and Rust 1.96 or newer.
-
 ```bash
-git clone https://github.com/Jonator3/htmldesk.git && cd htmldesk
-python -m venv .venv && source .venv/bin/activate
-pip install maturin
-maturin develop --release     # builds the Rust core and installs `htmldesk` into the venv
+pip install htmldesk
 ```
 
-The first build takes several minutes. System packages, other distributions and troubleshooting:
+You need Linux (Wayland or X11) and Python 3.10 or newer. The ready-made package is for x86-64; on other machines `pip`
+builds from source, which needs Rust. Details, optional system parts and troubleshooting:
 [docs/installation.md](https://github.com/Jonator3/htmldesk/blob/main/docs/installation.md).
 
 ## Usage
@@ -73,6 +69,7 @@ Where to go next (all in [docs/](https://github.com/Jonator3/htmldesk/blob/main/
 | [Concepts](https://github.com/Jonator3/htmldesk/blob/main/docs/concepts.md) | how views, windows, events and the DOM fit together |
 | [Windows and dialogs](https://github.com/Jonator3/htmldesk/blob/main/docs/windows.md) | `Window`, `Dialog`, `run()`, window options |
 | [Views and templates](https://github.com/Jonator3/htmldesk/blob/main/docs/templates.md) | templates, CSS, images, what loads from where |
+| [Supported HTML and CSS](https://github.com/Jonator3/htmldesk/blob/main/docs/html-css.md) | which elements and CSS properties work, and what to use instead |
 | [Default icons](https://github.com/Jonator3/htmldesk/blob/main/docs/icons.md) | the shipped icons, `htmldesk.icon()`, `{{ icons.name }}` |
 | [Events](https://github.com/Jonator3/htmldesk/blob/main/docs/events.md) | `@on`, `Event` fields, async handlers, forms, drag and drop |
 | [Elements and styles](https://github.com/Jonator3/htmldesk/blob/main/docs/elements.md) | the element API and `Style` |
@@ -81,17 +78,23 @@ Where to go next (all in [docs/](https://github.com/Jonator3/htmldesk/blob/main/
 | [Animations](https://github.com/Jonator3/htmldesk/blob/main/docs/animation.md) | `animate()`, easings, sequences, presets |
 | [Themes and settings](https://github.com/Jonator3/htmldesk/blob/main/docs/themes-settings.md) | light/dark, CSS variables, saved settings |
 | [Sound](https://github.com/Jonator3/htmldesk/blob/main/docs/sound.md) | app sounds and desktop system sounds |
+| [System tray](https://github.com/Jonator3/htmldesk/blob/main/docs/tray.md) | `Tray`, its menu, keeping an app running without windows |
+| [Notifications](https://github.com/Jonator3/htmldesk/blob/main/docs/notifications.md) | `notify()`, `Notification`, buttons |
 | [Testing your app](https://github.com/Jonator3/htmldesk/blob/main/docs/testing.md) | headless windows, simulated input and time (`htmldesk.testing`) |
+| [Packaging your app](https://github.com/Jonator3/htmldesk/blob/main/docs/packaging.md) | Python package, PyInstaller, AppImage, Flatpak |
 | [Roadmap](https://github.com/Jonator3/htmldesk/blob/main/docs/roadmap.md) | what exists, what is planned, known limits |
 
-More programs to read and run are in `examples/` (`first_app`, `navigation`, `markdown`, `animation`,
+More programs to read and run are in [`examples/`](https://github.com/Jonator3/htmldesk/tree/main/examples) (`first_app`, `navigation`, `markdown`, `animation`,
 `testing`).
 
 ## Development
 
-Build and run the tests:
+Build from source and run the tests (Rust 1.96 or newer, [details](https://github.com/Jonator3/htmldesk/blob/main/docs/installation.md#from-source)):
 
 ```bash
+git clone https://github.com/Jonator3/htmldesk.git && cd htmldesk
+python -m venv .venv && source .venv/bin/activate
+pip install maturin
 maturin develop --release                     # after every change to Rust code (src/); Python files are used directly
 python -m unittest discover -s tests          # headless tests, including the docs checks
 tests/gui/run.sh                              # real windows in a virtual display (needs xvfb, xdotool, python-xlib)
@@ -135,4 +138,4 @@ feat!: rename Window.show() to Window.open()
 htmldesk is free software under the [GNU General Public License, version 3 or later](https://github.com/Jonator3/htmldesk/blob/main/LICENSE) (`GPL-3.0-or-later`):
 you may use, change and share it, and an application that uses htmldesk and is passed on to others must be
 released under the GPL as well, with its source. The licences of the bundled third-party code (Rust crates,
-fonts) are listed in [THIRD-PARTY-LICENSES.md](https://github.com/Jonator3/htmldesk/blob/main/THIRD-PARTY-LICENSES.md); all of them are compatible with the GPL.
+fonts, highlighting data) are listed in [THIRD-PARTY-LICENSES.md](https://github.com/Jonator3/htmldesk/blob/main/THIRD-PARTY-LICENSES.md); all of them are compatible with the GPL.

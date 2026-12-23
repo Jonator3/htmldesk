@@ -55,7 +55,7 @@ Clicks on a disabled control never reach listeners.
 | `value` | the control's text for `INPUT` / `CHANGE` |
 | `form_data` | for `SUBMIT`: dict of typed values: text `str`, checkbox `bool` (or its `value`), number/range `float`, repeated names `list`, file `pathlib.Path` |
 | `files`, `text`, `data_types` | drag and drop; `files` is a list of `pathlib.Path`, filled from `DROP` on |
-| `prevent_default()` | cancel the default action (for example keep a window open) |
+| `prevent_default()` | cancel the default action (for example keep a window open); `default_prevented` tells whether that happened |
 
 A `DROP` listener on an element (or an ancestor) makes it accept drops. Submitting a form never navigates.
 

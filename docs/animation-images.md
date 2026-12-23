@@ -15,14 +15,15 @@ sprite driven by loops, and a gear rotated and a bar filled with `animate()`). I
 ```
 
 - Files load from the views folder only ([what loads from where](templates.md#what-loads-from-where)).
-  PNG, JPEG, GIF (checked with still pictures), WebP and SVG are drawn; BMP is not.
+  PNG, JPEG, GIF (the first picture), WebP and SVG are drawn; BMP is not.
 - Change a picture from Python by setting `src`, and size or fit with CSS (`object-fit: cover` works):
 
   ```python
   self["big"].set_attribute("src", "img/forest.png")
   ```
 - SVG: a CSS `background-image` that is an SVG is drawn once and not tiled. `<img src="x.svg">` is the safest form.
-- Not available: `<video>` and `<canvas>`. Do not rely on animated GIFs playing: animate with the methods below.
+- Not available: `<video>` and `<canvas>`, `<text>` inside an SVG, and moving GIFs (the first picture is shown): animate
+  with the methods below.
 
 ## Animating
 
@@ -77,6 +78,7 @@ Rules that make it work well:
 - Your own animation loops run on the UI thread, so a busy handler makes them stutter. `animate()` steps in the
   native window loop, but a handler that blocks the UI thread still stops the window loop and with it the animations.
 - Timing is about 60 steps per second at best; the window redraws at its own pace.
-- Hover transitions written in CSS (`transition:`) are not verified in Blitz yet.
+- CSS `transition` and `@keyframes` work, but redraw the window more often than `animate()`
+  ([details](html-css.md#transitions-and-animations)).
 
 Next: [Animations](animation.md), [Development and testing](development.md).

@@ -1,8 +1,9 @@
 # First program
 
-A task list in three files' worth of ideas: a view (HTML), a window class (Python), and `run()`.
-The finished program is in `examples/first_app/` (`python examples/first_app/app.py`); a test keeps it in
-sync with this page.
+A task list in three steps: a view (HTML), a window class (Python), and `run()`. You need htmldesk
+[installed](installation.md).
+The finished program is in the repository
+([`examples/first_app/`](https://github.com/Jonator3/htmldesk/tree/main/examples/first_app)).
 
 ## 1. The view
 
@@ -113,5 +114,7 @@ Type a task and press Enter or click **Add**; click a task to cross it out; **Qu
 
 - Look and layout: [Views and templates](templates.md), [Themes and settings](themes-settings.md).
 - More interaction: [Events](events.md), [Elements and styles](elements.md).
+- What works in HTML and CSS: [Supported HTML and CSS](html-css.md).
 - Several screens: [Nested views and navigation](frames.md).
 - Pop-ups and multiple windows: [Windows and dialogs](windows.md).
+- Giving it to others: [Packaging your app](packaging.md).

@@ -43,8 +43,8 @@ self["list"].inner_html = self.render("rows.html", {"items": items})
   `--border`, `--surface`, `--hover`, `--accent`, `--accent-fg`, `--danger`, `--warning`, `--success`, `--code-bg`) for light and dark
   ([Themes](themes-settings.md)).
 - The page body scrolls (with an overlay scroll indicator) when it is taller than the window.
-- Layout is Blitz's: flexbox, grid, tables, floats and normal flow work. Features Blitz lacks are
-  ignored silently. Notable: no real `<select>` element yet.
+- Layout is Blitz's: flexbox, grid, tables, floats and normal flow work. Features Blitz lacks, such as `<select>`,
+  are ignored silently: see [Supported HTML and CSS](html-css.md).
 
 ## What loads from where
 
@@ -52,4 +52,4 @@ Only files inside the views folder load: CSS, images, fonts, SVG (as `<img>`, in
 Everything else (`http://`, `file:` outside the folder, ...) is blocked; dev mode prints a warning. Noto Sans
 and Noto Sans Mono are bundled, so text looks the same everywhere.
 
-Next: [Events](events.md).
+Next: [Supported HTML and CSS](html-css.md).

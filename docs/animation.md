@@ -196,8 +196,9 @@ exactly in Rust.
   but takes the same time).
 - Only inline styles are read and written. The element's `style` attribute is changed every frame, so an animated
   property wins over a stylesheet rule and over `element.style = ...` assigned during the animation.
-- No pause/resume, no animating `calc()`, `var()`, gradients, shadows or `transform` strings, no CSS `transition`
-  (not verified in Blitz).
+- No pause/resume, no animating `calc()`, `var()`, gradients, shadows or `transform` strings.
+- CSS `transition` and `@keyframes` work next to it, but cost more
+  ([details](html-css.md#transitions-and-animations)).
 - An element that is removed from the page while it animates ends that animation with a printed error.
 
 Next: [Images and animation](animation-images.md), [Elements and styles](elements.md).

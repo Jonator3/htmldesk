@@ -4,11 +4,11 @@ htmldesk builds desktop GUIs from **HTML and CSS views** and **Python event hand
 [Blitz](https://github.com/DioxusLabs/blitz) engine inside a native window: no browser, no JavaScript,
 no web server, nothing loaded from outside the app folder.
 
-> Status: alpha. Phases 0-9 are implemented (see the [roadmap](roadmap.md)).
+> Status: alpha. The API can still change (see the [roadmap](roadmap.md)).
 
 ## Start here
 
-1. [Installation](installation.md): requirements, building, checking that it works.
+1. [Installation](installation.md): `pip install htmldesk`, requirements, building from source.
 2. [First program](first-program.md): a small task list, step by step.
 3. [Concepts](concepts.md): how views, windows, events and the DOM fit together.
 
@@ -18,6 +18,7 @@ no web server, nothing loaded from outside the app folder.
 |---|---|
 | [Windows and dialogs](windows.md) | `Window`, `Dialog`, `run()`, window options, lifecycle |
 | [Views and templates](templates.md) | Jinja templates, data, CSS, images, what loads from where |
+| [Supported HTML and CSS](html-css.md) | which elements, properties and selectors work, and what to use instead |
 | [Events](events.md) | `@on`, `add_event_listener`, `Event` fields, async handlers, forms, drag and drop |
 | [Elements and styles](elements.md) | reading and changing the page: the element API and `Style` |
 | [Nested views and navigation](frames.md) | `<iframe>`, links, `navigate()`, history, frame controllers |
@@ -30,6 +31,7 @@ no web server, nothing loaded from outside the app folder.
 | [Themes and settings](themes-settings.md) | light/dark, CSS variables, saved settings |
 | [Sound](sound.md) | app sounds and desktop system sounds |
 | [Testing your app](testing.md) | `htmldesk.testing`: headless windows, simulated input and time, screenshots |
+| [Packaging your app](packaging.md) | Python package, PyInstaller, AppImage, Flatpak |
 | [Development](development.md) | dev mode, environment variables, running htmldesk's own tests |
 | [Roadmap](roadmap.md) | what exists, what is planned, known limits |
 

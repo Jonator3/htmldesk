@@ -19,6 +19,7 @@ Window("views", "main.html", data=...)   -> template rendered, page built, windo
 htmldesk.run()                            -> windows open; the event loop runs
   user clicks #save -> your handler runs -> it changes elements (inner_text, class_list, ...)
   -> the window redraws                  -> run() returns when the last window closes
+                                            (with a tray icon: on htmldesk.quit())
 ```
 
 There is no data binding: the page changes only when your code changes it. For bigger updates, render a
