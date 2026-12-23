@@ -1468,6 +1468,7 @@ dependencies = [
  "cssparser",
  "data-url",
  "dpi",
+ "fontique",
  "image",
  "keyboard-types",
  "kurbo",

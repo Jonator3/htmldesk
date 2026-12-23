@@ -41,6 +41,8 @@ keyboard-types = { version = "0.8", default-features = false }  # modifier keys 
 minijinja = { version = "2", features = ["loader"] }
 # Fonts: our own font collection (bundled Noto + system fonts)
 parley = { version = "0.14", default-features = false }
+# load libfontconfig at run time: no headers needed to build, nothing bundled into the wheel
+fontique = { version = "0.14", default-features = false, features = ["fontconfig-dlopen"] }
 # Window icons: PNG, and SVG drawn to pixels
 data-url = "0.3"   # data: URLs in CSS and img src
 image = { version = "0.25", default-features = false, features = ["png"] }
