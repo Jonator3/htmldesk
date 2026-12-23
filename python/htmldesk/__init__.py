@@ -24,11 +24,11 @@ Inline styles: :mod:`htmldesk.style`. Sound: :class:`Sound`, :func:`play_sound`,
 import os as _os
 from pathlib import Path as _Path
 
-from . import _aio, _app, _assets, _native, _theme
+from . import _aio, _app, _assets, _native, _theme, _tray
 from . import _settings as _settings_module
 from ._events import AppEvent, EventType
-from ._native import Element, Event, TemplateError, View, quit
-from ._native import active_renderer, frame_log, run as _run
+from ._native import Element, Event, TemplateError, View
+from ._native import active_renderer, frame_log, quit as _quit, run as _run
 from . import style
 from ._sound import (
     Sound,
@@ -78,6 +78,7 @@ from .animation import (
 from ._frames import Frame
 from ._icons import icon, icon_names, icon_path
 from ._on import bind, on
+from ._tray import Menu, MenuItem, Submenu, Tray, TrayEvent
 from ._window import Window
 from .dialog import Dialog
 
@@ -96,8 +97,16 @@ set_dev = _app.set_dev
 is_dev = _app.is_dev
 
 
+def quit():
+    """Close every window and tray; :func:`run` returns."""
+    _tray._hide_all()
+    _quit()
+
+
 def run(renderer="auto", *, dev=None, until=None):
     """Open the windows and run until the last one is closed or :func:`quit` is called.
+    With a shown :class:`Tray` it keeps running without windows, until :func:`quit` or until the
+    tray is hidden. Trays are removed when it returns.
 
     ``renderer``: ``"auto"`` (the CPU renderer for now: it benchmarked faster, see examples/dev/benchmark),
     ``"vulkan"`` (no fallback) or ``"cpu"``.
@@ -119,6 +128,7 @@ def run(renderer="auto", *, dev=None, until=None):
     try:
         _run(renderer)
     finally:
+        _tray._hide_all()  # nobody would answer the menu any more
         animation._clear()  # animations do not outlive the window loop
 
 
@@ -137,6 +147,7 @@ def set_app_id(app_id):
 def set_icon(path):
     """The icon of every window that has none of its own (a PNG or SVG file). ``None`` goes back to the built-in penguin."""
     _native._set_default_icon(None if path is None else str(_Path(path)))
+    _tray._refresh()
 
 
 def set_theme(name):
@@ -200,6 +211,11 @@ __all__ = [
     "steps",
     "tween",
     "wait",
+    "Menu",
+    "MenuItem",
+    "Submenu",
+    "Tray",
+    "TrayEvent",
     "AppEvent",
     "Dialog",
     "Element",

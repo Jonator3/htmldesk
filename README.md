@@ -12,6 +12,7 @@ folder. Linux only for now.
 - A `<md>` tag for GitHub-flavoured markdown
 - Animations from Python (`animate()`, easings, sequences), running in the native core
 - Sound, dialogs, several windows
+- A system tray icon with a menu built in Python ([docs/tray.md](docs/tray.md))
 
 ## Install
 

@@ -417,7 +417,7 @@ pub fn load_icon(path: &std::path::Path) -> PyResult<IconData> {
         .extension()
         .and_then(|e| e.to_str())
         .is_some_and(|e| e.eq_ignore_ascii_case("svg"));
-    icon_from_bytes(&bytes, is_svg, &format!("{path:?}"))
+    icon_from_bytes(&bytes, is_svg, &format!("{path:?}"), 128)
 }
 
 /// The built-in penguin (drawn with AIdraw), used when no icon was set.
@@ -516,27 +516,27 @@ const BUILTIN_ICON_SVG: &str = r##"<svg viewBox="0 0 512 512" width="512" height
 pub fn builtin_icon() -> Option<Arc<IconData>> {
     static ICON: std::sync::OnceLock<Option<Arc<IconData>>> = std::sync::OnceLock::new();
     ICON.get_or_init(|| {
-        icon_from_bytes(BUILTIN_ICON_SVG.as_bytes(), true, "built-in icon")
+        icon_from_bytes(BUILTIN_ICON_SVG.as_bytes(), true, "built-in icon", 128)
             .ok()
             .map(Arc::new)
     })
     .clone()
 }
 
-fn icon_from_bytes(bytes: &[u8], is_svg: bool, path: &str) -> PyResult<IconData> {
+/// `size`: the width and height an SVG is drawn at (a PNG keeps its own).
+pub fn icon_from_bytes(bytes: &[u8], is_svg: bool, path: &str, size: u32) -> PyResult<IconData> {
     if is_svg {
-        const SIZE: u32 = 128;
         let tree = resvg::usvg::Tree::from_data(
             bytes,
             &resvg::usvg::Options::default(),
             &resvg::usvg::Resolvers::default(),
         )
         .map_err(|e| PyValueError::new_err(format!("icon {path}: not a valid SVG ({e})")))?;
-        let mut pixmap = resvg::tiny_skia::Pixmap::new(SIZE, SIZE).expect("non-zero size");
-        let size = tree.size();
-        let scale = (SIZE as f32 / size.width()).min(SIZE as f32 / size.height());
-        let dx = (SIZE as f32 - size.width() * scale) / 2.0;
-        let dy = (SIZE as f32 - size.height() * scale) / 2.0;
+        let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size).expect("non-zero size");
+        let drawn = tree.size();
+        let scale = (size as f32 / drawn.width()).min(size as f32 / drawn.height());
+        let dx = (size as f32 - drawn.width() * scale) / 2.0;
+        let dy = (size as f32 - drawn.height() * scale) / 2.0;
         resvg::render(
             &tree,
             resvg::tiny_skia::Transform::from_scale(scale, scale).post_translate(dx, dy),
@@ -554,8 +554,8 @@ fn icon_from_bytes(bytes: &[u8], is_svg: bool, path: &str) -> PyResult<IconData>
         }
         Ok(IconData {
             rgba,
-            width: SIZE,
-            height: SIZE,
+            width: size,
+            height: size,
         })
     } else {
         let image = image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
@@ -607,9 +607,10 @@ pub fn run(py: Python<'_>, renderer: &str) -> PyResult<()> {
         if rt.running {
             return Err(PyRuntimeError::new_err("htmldesk.run() is already running"));
         }
-        if rt.pending_open.is_empty() {
+        if rt.pending_open.is_empty() && !crate::tray::keeps_alive() {
             return Err(PyRuntimeError::new_err(
-                "nothing to show: create a Window before calling htmldesk.run()",
+                "nothing to show: create a Window (or show a Tray; without a system tray on this \
+                 desktop a Tray alone does not count) before calling htmldesk.run()",
             ));
         }
         rt.running = true;

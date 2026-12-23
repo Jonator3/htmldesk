@@ -1,6 +1,6 @@
 # Roadmap and known limits
 
-Status as of 2026-12-22.
+Status as of 2026-12-23.
 
 ## Implemented
 
@@ -14,18 +14,18 @@ Status as of 2026-12-22.
 | 5 | `<md>` tag, `element.markdown`, `Dialog(markdown=True)` | [Markdown](markdown.md) |
 | 6 | `animate()`, easings, sequences, parallel groups, presets (fade, slide, pop, shake, pulse) | [Animations](animation.md) |
 | 7 | `htmldesk.testing`: headless windows, simulated input and time, screenshots, pytest fixture | [Testing](testing.md) |
+| 8 | `Tray`: system tray icon and menu (Linux, StatusNotifierItem) | [System tray](tray.md) |
 
 ## Planned
 
 | Phase | Contents |
 |---|---|
-| 8 | Tray icon and menu (next) |
-| 9 | System notifications (desktop pop-ups with actions, answered in Python) |
+| 9 | System notifications (desktop pop-ups with actions, answered in Python) (next) |
 
 Separate from the phases, before a public release: polish (dev tools such as hot reload and an inspector, more
 docs and tests), claiming the `htmldesk` name on PyPI, and Linux wheels.
 
-Not available today: markdown emoji, math and mermaid, pause/resume of animations, tray icons, system notifications.
+Not available today: markdown emoji, math and mermaid, pause/resume of animations, system notifications.
 
 ## Known limits
 
@@ -37,5 +37,7 @@ Not available today: markdown emoji, math and mermaid, pause/resume of animation
 - Links and forms do not navigate by `method`/`action`; `NAVIGATED` is a window event, not a module-level one.
 - `renderer="auto"` means the CPU renderer for now.
 - A handler that blocks freezes the window.
+- The tray needs a desktop with a StatusNotifierItem tray (GNOME: an extension). On KDE and others it is
+  tested only against a stand-in panel so far.
 - The Space key does not toggle a focused checkbox or press a focused button yet.
 - Alpha: the API can still change. htmldesk is licensed under GPL-3.0-or-later (see `LICENSE`).

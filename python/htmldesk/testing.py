@@ -34,7 +34,7 @@ import time
 import unittest
 from pathlib import Path
 
-from . import _aio, _app, _native, _theme, animation
+from . import _aio, _app, _native, _theme, _tray, animation
 from . import _settings as _settings_module
 from ._native import Element
 from .dialog import Dialog
@@ -86,7 +86,7 @@ def _run(until=None):
         driver = Driver()
         driver.size, driver._seen, driver._current = None, [], None
         driver.real_time = True
-    if not _native._headless_windows():
+    if not _native._headless_windows() and not _tray._shown:
         raise RuntimeError("nothing to show: create a Window before calling htmldesk.run()")
     if until is None:
         driver.settle()
@@ -149,6 +149,8 @@ class Driver:
         self._saved_theme = (_theme._system, _theme._last)
         self._saved_headless = _native._headless_enabled()
         self._saved_loop = _aio._loop
+        self._saved_trays = dict(_tray._shown)
+        _tray._shown.clear()
 
         _app.headless = True
         _app.error_hook = self.errors.append
@@ -211,6 +213,8 @@ class Driver:
             _native._headless_close_all()
         finally:
             loop.close()
+            _tray._hide_all()
+            _tray._shown.update(self._saved_trays)
             animation._clear()
             _native._anim_set_clock(None)
             _aio._loop = self._saved_loop
@@ -301,6 +305,67 @@ class Driver:
         from . import set_theme
 
         set_theme(name)
+        self._after_input()
+
+    # --- system tray --------------------------------------------------------------------------
+    @property
+    def trays(self):
+        """The shown trays, oldest first. No panel is involved: the test is the panel."""
+        return list(_tray._shown.values())
+
+    def tray(self):
+        """The newest shown tray; fails when there is none."""
+        if not _tray._shown:
+            raise AssertionError("no tray is shown")
+        return self.trays[-1]
+
+    def _on_tray(self, tray):
+        tray = tray if tray is not None else self.tray()
+        if not tray.visible:
+            raise AssertionError(f"{tray!r} is not shown")
+        return tray
+
+    def tray_click(self, tray=None, *, button=0):
+        """Click the tray icon (``button=1``: the middle button)."""
+        self._on_tray(tray)._clicked(button=button)
+        self._after_input()
+
+    def tray_double_click(self, tray=None):
+        """Two clicks: ``CLICK``, ``CLICK``, ``DOUBLE_CLICK``."""
+        tray = self._on_tray(tray)
+        tray._last_click = None
+        tray._clicked(0.0)
+        tray._clicked(0.1)
+        self._after_input()
+
+    def tray_open_menu(self, tray=None):
+        """Open the tray's menu, as the panel does on a right click (``CONTEXT_MENU``)."""
+        self._on_tray(tray)._menu_opened()
+        self._after_input()
+
+    def tray_wheel(self, dx=0, dy=0, tray=None):
+        """Turn the wheel over the tray icon; down and right are positive."""
+        self._on_tray(tray)._wheel(float(dx), float(dy))
+        self._after_input()
+
+    def tray_select(self, *labels, tray=None):
+        """Choose a menu entry by its label: ``tray_select("More", "About")``. Fails when the
+        entry is missing, hidden or disabled."""
+        tray = self._on_tray(tray)
+        if not labels:
+            raise TypeError("tray_select needs the label of an entry")
+        for depth in range(1, len(labels) + 1):
+            item = tray.menu.find(*labels[:depth])
+            path = " > ".join(labels[:depth])
+            if item is None:
+                raise AssertionError(f"the tray menu has no entry {path!r}")
+            if not item.visible:
+                raise AssertionError(f"the menu entry {path!r} is hidden")
+            if not item.enabled:
+                raise AssertionError(f"the menu entry {path!r} is disabled")
+        if isinstance(item, _tray.Menu):
+            raise AssertionError(f"{path!r} is a submenu: name an entry in it")
+        tray._choose(item)
         self._after_input()
 
     # --- time ---------------------------------------------------------------------------------

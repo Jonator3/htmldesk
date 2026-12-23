@@ -29,6 +29,7 @@ Window(views_dir=None, view=None, *, html=None, data=None, title="htmldesk", wid
 | `window.is_open` / `window.closed` | `is_open` is true while the window is on screen; `closed` is true once it was closed for good (a hidden window is neither) |
 | `htmldesk.run(renderer="auto", *, dev=None, until=None)` | Opens the windows, runs until none is shown (and no async work is pending). `until=` and not blocking: only in [headless mode](testing.md) |
 | `htmldesk.quit()` | Ends `run()` |
+| `htmldesk.Tray(...)` | a [system tray](tray.md) icon; while one is shown, `run()` keeps going without windows |
 
 Listen for `EventType.CLOSE_REQUESTED` on the window to react to the close button;
 `e.prevent_default()` keeps the window open:

@@ -120,6 +120,21 @@ input to that point anyway, to whatever is really there.
 
 To run listeners without any of that, use [`element.dispatch_event()`](events.md#synthetic-events).
 
+## The system tray
+
+No panel is needed (and none is used): the test plays its part.
+
+| Method | Does |
+|---|---|
+| `trays`, `tray()` | the shown trays; the newest one (fails when there is none) |
+| `tray_click(tray=None, button=0)` | click the icon; `button=1` is the middle button |
+| `tray_double_click(tray=None)` | two clicks and `DOUBLE_CLICK` |
+| `tray_open_menu(tray=None)` | what a right click does: `CONTEXT_MENU` |
+| `tray_wheel(dx=0, dy=0, tray=None)` | turn the wheel over the icon |
+| `tray_select(*labels, tray=None)` | choose a menu entry: `tray_select("More", "About")` |
+
+`tray_select` fails when the entry is missing, hidden or disabled. See [System tray](tray.md).
+
 ## Time
 
 In a test session time is simulated and only moves when you say so. This covers `asyncio.sleep`, loop timers

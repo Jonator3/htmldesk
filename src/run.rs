@@ -27,7 +27,7 @@ use winit_core::window::{Theme, Window, WindowAttributes, WindowId};
 
 use crate::document::GuiDocument;
 use crate::window::{APP_ID, DEFAULT_ICON, Phase, RT, Wake, WindowState, notify_closed, set_proxy};
-use crate::{aio, anim, pyapi};
+use crate::{aio, anim, pyapi, tray};
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Renderer {
@@ -307,8 +307,10 @@ impl<R: WindowRenderer + 'static> GuiApp<R> {
 
     fn exit_if_empty(&self, el: &dyn ActiveEventLoop) {
         let none_queued = RT.with(|rt| rt.borrow().pending_open.is_empty());
-        // With asyncio work pending (a timer that will show a window again, say) keep going.
-        if self.inner.windows.is_empty() && none_queued && !aio::needs_pump() {
+        // With asyncio work pending (a timer that will show a window again, say) keep going,
+        // and also while a tray is shown (its menu can open windows).
+        if self.inner.windows.is_empty() && none_queued && !aio::needs_pump() && !tray::keeps_alive()
+        {
             el.exit();
         }
     }
@@ -430,6 +432,16 @@ impl<R: WindowRenderer + 'static> ApplicationHandler for GuiApp<R> {
 
     fn about_to_wait(&mut self, el: &dyn ActiveEventLoop) {
         self.inner.about_to_wait(el);
+        // What the user did in the tray. Before the commands: a handler may queue some.
+        if tray::has_events() {
+            Python::attach(|py| {
+                let result = py.import("htmldesk._tray").and_then(|m| m.call_method0("_poll"));
+                if let Err(err) = result {
+                    err.print(py);
+                }
+            });
+            aio::note_handler_ran();
+        }
         self.process_commands(el);
         // Animations step here, without the GIL; Python only hears about what needs it (finished animations,
         // `call()` nodes, errors), and that may wake coroutines, so it comes before the asyncio pump.

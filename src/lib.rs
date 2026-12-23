@@ -17,6 +17,7 @@ mod run;
 mod shared;
 mod sound;
 mod templates;
+mod tray;
 mod window;
 
 use pyo3::prelude::*;
@@ -71,6 +72,9 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(window::set_default_icon, m)?)?;
     m.add_function(wrap_pyfunction!(window::set_dev, m)?)?;
     m.add_function(wrap_pyfunction!(aio::_aio_dirty, m)?)?;
+    m.add_class::<tray::PyTray>()?;
+    m.add_function(wrap_pyfunction!(tray::_take_tray_events, m)?)?;
+    m.add_function(wrap_pyfunction!(tray::_check_icon, m)?)?;
     m.add_function(wrap_pyfunction!(headless::_headless_enable, m)?)?;
     m.add_function(wrap_pyfunction!(headless::_headless_enabled, m)?)?;
     m.add_function(wrap_pyfunction!(headless::_headless_set_time, m)?)?;

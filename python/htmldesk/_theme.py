@@ -108,6 +108,10 @@ def _refresh(announce=True):
     now = effective()
     for window in _app.live_windows():
         apply_to_window(window)
+    if now != _last:
+        from . import _tray
+
+        _tray._refresh()  # the colour of the default icons
     if announce and now != _last:
         from . import _settings
 
