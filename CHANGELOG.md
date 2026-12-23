@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Jonator3/htmldesk/compare/v0.4.0...v0.5.0) (2026-12-23)
+
+
+### Features
+
+* add desktop notifications ([abd499d](https://github.com/Jonator3/htmldesk/commit/abd499d4a15806eeec1c157bf8dd1d595b89e0d3))
+
 ## [0.4.0](https://github.com/Jonator3/htmldesk/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
