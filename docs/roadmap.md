@@ -37,7 +37,7 @@ Not available today: markdown emoji, math and mermaid, pause/resume of animation
 - Links and forms do not navigate by `method`/`action`; `NAVIGATED` is a window event, not a module-level one.
 - `renderer="auto"` means the CPU renderer for now.
 - A handler that blocks freezes the window.
-- The tray needs a desktop with a StatusNotifierItem tray (GNOME: an extension). On KDE and others it is
-  tested only against a stand-in panel so far.
+- The tray needs a desktop with a StatusNotifierItem tray (GNOME: an extension). Tried on KDE; other
+  desktops are untested.
 - The Space key does not toggle a focused checkbox or press a focused button yet.
 - Alpha: the API can still change. htmldesk is licensed under GPL-3.0-or-later (see `LICENSE`).
