@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Jonator3/htmldesk/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* add a system tray icon with a menu ([20a3d88](https://github.com/Jonator3/htmldesk/commit/20a3d8848b530f102e30f48f43aefea57cac907c))
+
 ## [0.3.0](https://github.com/Jonator3/htmldesk/compare/v0.2.0...v0.3.0) (2026-12-23)
 
 
