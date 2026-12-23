@@ -8,9 +8,301 @@ This file is generated from the dependency metadata of the Linux build (460 crat
 
 ## Not Rust crates
 
-- **Noto Sans and Noto Sans Mono** (bundled fonts in `src/assets/fonts/`): SIL Open Font License 1.1. Copyright and licence text: `src/assets/fonts/NOTO-COPYRIGHT.txt`.
-- **Syntax and theme data of `syntect`** (default syntax definitions and the themes base16-ocean, InspiredGitHub): embedded as binary data by the `syntect` crate (MIT). The individual syntax definitions come from the Sublime Text packages and carry their own licences; see <https://github.com/trishume/syntect> and <https://github.com/sublimehq/Packages>. **To verify before a release.**
+- **Noto Sans and Noto Sans Mono** (bundled fonts in `src/assets/fonts/`): SIL Open Font License 1.1, text below.
+- **Syntax definitions inside `syntect`** (from the Sublime Text packages, <https://github.com/sublimehq/Packages>): the permissive licence of that repository; the C#, Rust and YAML definitions are under the MIT licence. Texts below.
+- **Colour themes inside `syntect`** (InspiredGitHub, Solarized, and base16 from Spacegray): MIT licence, texts below.
 - **`vendor/blitz-dom` and `vendor/anyrender_vello`**: patched copies of crates of the Blitz project (MIT OR Apache-2.0), changes marked `htmldesk patch`. `vendor/blitz-dom/assets/default.css` and `moz-bullet-font.otf` come from the Mozilla/Servo code base (MPL-2.0).
+- **`vendor/alsa-sys`**: patched copy of the crate `alsa-sys` (MIT), changes marked `htmldesk patch`. ALSA itself (`libasound`, LGPL-2.1-or-later) is not part of the package: the system's library is loaded when a sound is played.
+
+### Noto Sans and Noto Sans Mono: SIL Open Font License 1.1
+
+```text
+Copyright 2010, 2012-2020, Google Inc.
+Copyright 2015-2020, Google LLC.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimulate
+worldwide development of collaborative font projects,
+to support the font creation efforts
+of academic and linguistic communities,
+and to provide a free and open framework
+in which fonts may be shared and improved
+in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied,
+modified and redistributed freely
+as long as they are not sold by themselves.
+The fonts, including any derivative works,
+can be bundled, embedded,
+redistributed and/or sold with any software
+provided that any reserved names are not used
+by derivative works.
+The fonts and derivatives, however,
+cannot be released under any other type of license.
+The requirement for fonts to remain under this license
+does not apply to any document
+created using the fonts or their derivatives.
+
+DEFINITIONS
+
+"Font Software" refers to the set of files
+released by the Copyright Holder(s) under this license
+and clearly marked as such.
+This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such
+after the copyright statement(s).
+
+"Original Version" refers to the collection
+of Font Software components
+as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative
+made by adding to, deleting, or substituting --
+in part or in whole --
+any of the components of the Original Version,
+by changing formats
+or by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer,
+technical writer or other person
+who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+
+Permission is hereby granted, free of charge,
+to any person obtaining a copy of the Font Software,
+to use, study, copy, merge, embed, modify, redistribute,
+and sell modified and unmodified copies of the Font Software,
+subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions,
+may be sold by itself.
+
+2) Original or Modified Versions of the Font Software
+may be bundled, redistributed and/or sold with any software,
+provided that each copy contains the above copyright notice
+and this license.
+These can be included either as stand-alone text files,
+human-readable headers or in the appropriate
+machine-readable metadata fields within text or binary files
+as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use
+the Reserved Font Name(s)
+unless explicit written permission is granted
+by the corresponding Copyright Holder.
+This restriction only applies to the primary font name
+as presented to the users.
+
+4) The name(s) of the Copyright Holder(s)
+or the Author(s) of the Font Software
+shall not be used to promote,
+endorse or advertise any Modified Version,
+except to acknowledge the contribution(s)
+of the Copyright Holder(s) and the Author(s)
+or with their explicit written permission.
+
+5) The Font Software,
+modified or unmodified, in part or in whole,
+must be distributed entirely under this license,
+and must not be distributed under any other license.
+The requirement for fonts to remain under this license
+does not apply to any document
+created using the Font Software.
+
+TERMINATION
+
+This license becomes null and void
+if any of the above conditions are not met.
+
+DISCLAIMER
+
+THE FONT SOFTWARE IS PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO
+ANY WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT,
+INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF THE USE OR INABILITY TO USE
+THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+```
+
+### Sublime Text packages
+
+```text
+If not otherwise specified (see below), files in this repository fall under the following license:
+
+    Permission to copy, use, modify, sell and distribute this
+    software is granted. This software is provided "as is" without
+    express or implied warranty, and with no claim as to its
+    suitability for any purpose.
+
+An exception is made for files in readable text which contain their own license information, or files where an accompanying file exists (in the same directory) with a “-license” suffix added to the base-name name of the original file, and an extension of txt, html, or similar. For example “tidy” is accompanied by “tidy-license.txt”.
+```
+
+### Syntax definition for C#
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2016 Sublime Text HQ Pty, @gwenzek,
+    Matthew Winter @wintermi, Adam Lickel @lickel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
+```
+
+### Syntax definition for Rust
+
+```text
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+### Syntax definition for YAML
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2015 FichteFoll <fichtefoll2@googlemail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
+```
+
+### Theme InspiredGitHub
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2015 Seth Lopez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Themes Solarized (dark) and Solarized (light)
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2016 Koen Lageveen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Themes base16-ocean, base16-eighties and base16-mocha (Spacegray)
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2013 Gadzhi Kharkharov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
 
 ## Rust crates
 
@@ -503,7 +795,6 @@ Licence as declared in their `Cargo.toml` (text of the licence: see below; copyr
 - dasp_sample 0.11.0: MIT OR Apache-2.0 (authors: mitchmindtree)
 - debug_timer 0.1.3: MIT OR Apache-2.0 (authors: see source)
 - dispatch2 0.3.1: Zlib OR Apache-2.0 OR MIT (authors: Mads Marquart, Mary)
-- drm-fourcc 2.2.0: MIT (authors: Daniel Franklin)
 - image_filters_types 0.1.0: MIT OR Apache-2.0 (authors: see source)
 - objc2 0.6.5: MIT (authors: Mads Marquart)
 - objc2-core-foundation 0.3.2: Zlib OR Apache-2.0 OR MIT (authors: see source)
@@ -532,12 +823,9 @@ Licence as declared in their `Cargo.toml` (text of the licence: see below; copyr
 - symphonia-format-riff 0.5.5: MPL-2.0 (authors: Philip Deljanov, dedobbin)
 - symphonia-metadata 0.5.5: MPL-2.0 (authors: Philip Deljanov)
 - symphonia-utils-xiph 0.5.5: MPL-2.0 (authors: Philip Deljanov)
-- taffy 0.17.0: MIT (authors: Alice Cecile, Johnathan Kelley, Nico Burns)
 - to_shmem 0.9.0: MPL-2.0 (authors: The Servo Project Developers)
 - to_shmem_derive 0.3.0: MPL-2.0 (authors: The Servo Project Developers)
-- void 1.0.2: MIT (authors: Jonathan Reem)
 - wgpu_context 0.11.0: MIT OR Apache-2.0 (authors: see source)
-- wuff 0.2.10: MIT (authors: Nico Burns)
 
 ## Licence texts
 
@@ -753,7 +1041,7 @@ limitations under the License.
 
 ### 2. Permission is hereby granted, free of charge, to any
 
-Used by: adler2 2.0.1, allocator-api2 0.2.22, async-channel 2.5.0, async-executor 1.14.1, async-io 2.7.0, async-lock 3.5.0, async-process 2.6.0, async-recursion 1.2.0, and 59 more
+Used by: adler2 2.0.1, allocator-api2 0.2.22, async-channel 2.5.0, async-executor 1.14.1, async-io 2.7.0, async-lock 3.5.0, async-process 2.6.0, async-recursion 1.2.0, and 60 more
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -12972,7 +13260,36 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 207. This project is licensed under either of
+### 207. MIT License
+
+Used by: taffy 0.17.0
+
+```text
+MIT License
+
+Copyright (c) 2018 Visly Inc.
+Copyright (c) 2026 Taffy Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### 208. This project is licensed under either of
 
 Used by: task-local 0.1.1
 
@@ -12985,7 +13302,7 @@ This project is licensed under either of
 at your option.
 ```
 
-### 208. Apache License
+### 209. Apache License
 
 Used by: task-local 0.1.1
 
@@ -13009,7 +13326,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### 209. MIT License
+### 210. MIT License
 
 Used by: task-local 0.1.1
 
@@ -13037,7 +13354,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 210. Copyright (c) 2015 Keegan McAllister
+### 211. Copyright (c) 2015 Keegan McAllister
 
 Used by: tendril 0.5.1
 
@@ -13069,7 +13386,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 211. MIT License
+### 212. MIT License
 
 Used by: tiny-xlib 0.2.5
 
@@ -13097,7 +13414,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 212. Copyright (c) 2023 John Nunley
+### 213. Copyright (c) 2023 John Nunley
 
 Used by: tiny-xlib 0.2.5
 
@@ -13115,7 +13432,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### 213. MIT License
+### 214. MIT License
 
 Used by: typed-arena 2.0.2
 
@@ -13143,7 +13460,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 214.  Mozilla Public License Version 2.0
+### 215.  Mozilla Public License Version 2.0
 
 Used by: uluru 3.1.0
 
@@ -13523,7 +13840,7 @@ This Source Code Form is "Incompatible With Secondary Licenses", as
 defined by the Mozilla Public License, v. 2.0.
 ```
 
-### 215.                               Apache License
+### 216.                               Apache License
 
 Used by: unicode-script 0.5.9
 
@@ -13731,7 +14048,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### 216. MIT License
+### 217. MIT License
 
 Used by: unicode-script 0.5.9
 
@@ -13765,7 +14082,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 217. Copyright (c) 2014 The Rust Project Developers
+### 218. Copyright (c) 2014 The Rust Project Developers
 
 Used by: uuid 1.29.3
 
@@ -13798,7 +14115,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 218. The MIT License (MIT)
+### 219. The MIT License (MIT)
 
 Used by: version_check 0.9.5
 
@@ -13824,7 +14141,33 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 219.                                  Apache License
+### 220. Copyright (c) 2015 The rust-void Developers
+
+Used by: void 1.0.2
+
+```text
+Copyright (c) 2015 The rust-void Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### 221.                                  Apache License
 
 Used by: web-time 1.1.0
 
@@ -14032,7 +14375,7 @@ Used by: web-time 1.1.0
    limitations under the License.
 ```
 
-### 220. MIT License
+### 222. MIT License
 
 Used by: web-time 1.1.0
 
@@ -14060,7 +14403,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 221. The MIT License (MIT)
+### 223. The MIT License (MIT)
 
 Used by: weezl 0.1.12
 
@@ -14088,7 +14431,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 222. Permission is hereby granted, free of charge, to any person obtaining
+### 224. Permission is hereby granted, free of charge, to any person obtaining
 
 Used by: winnow 1.0.5
 
@@ -14113,7 +14456,34 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 223. MIT License
+### 225. Copyright (c) 2013-2017 by the WOFF2 Authors.
+
+Used by: wuff 0.2.10
+
+```text
+Copyright (c) 2013-2017 by the WOFF2 Authors.
+Copyright (c) 2025 by Nico Burns.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+### 226. MIT License
 
 Used by: xcursor 0.3.12
 
@@ -14141,7 +14511,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 224. The MIT License (MIT)
+### 227. The MIT License (MIT)
 
 Used by: xkbcommon-dl 0.4.2
 
@@ -14169,7 +14539,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 225.                                  Apache License
+### 228.                                  Apache License
 
 Used by: xkeysym 0.2.1
 
@@ -14377,7 +14747,7 @@ Used by: xkeysym 0.2.1
    limitations under the License.
 ```
 
-### 226. Copyright (c) 2022-2023 John Nunley
+### 229. Copyright (c) 2022-2023 John Nunley
 
 Used by: xkeysym 0.2.1
 
@@ -14403,7 +14773,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 227. Copyright (c) 2022-2023 John Nunley
+### 230. Copyright (c) 2022-2023 John Nunley
 
 Used by: xkeysym 0.2.1
 
@@ -14421,7 +14791,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### 228. The MIT License (MIT)
+### 231. The MIT License (MIT)
 
 Used by: xmlwriter 0.1.0
 
@@ -14449,7 +14819,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 229. The MIT License (MIT)
+### 232. The MIT License (MIT)
 
 Used by: yaml-rust 0.4.5
 
@@ -14477,7 +14847,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 230. The MIT License (MIT)
+### 233. The MIT License (MIT)
 
 Used by: yeslogic-fontconfig-sys 6.0.2
 
@@ -14508,7 +14878,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 231. Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
+### 234. Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
 
 Used by: zcheapstr 1.4.0
 
@@ -14540,7 +14910,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### 232. (C) 2024 Trifecta Tech Foundation 
+### 235. (C) 2024 Trifecta Tech Foundation 
 
 Used by: zlib-rs 0.6.10
 
