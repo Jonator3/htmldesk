@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Jonator3/htmldesk/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+
+### Features
+
+* add default icons and show them in dialogs ([#7](https://github.com/Jonator3/htmldesk/issues/7)) ([6a48f3c](https://github.com/Jonator3/htmldesk/commit/6a48f3c0a4b92651b50d9f6792170b7a47030ee1))
+
 ## [0.2.0](https://github.com/Jonator3/htmldesk/compare/v0.1.0...v0.2.0) (2026-12-22)
 
 
