@@ -80,3 +80,5 @@ lto = "thin"
 anyrender_vello = { path = "vendor/anyrender_vello" }
 # Local copy with one patch: overlay scroll thumbs for <textarea> (see "htmldesk patch" in the source)
 blitz-dom = { path = "vendor/blitz-dom" }
+# Local copy with one change: libasound is loaded from the system on first use, not linked
+alsa-sys = { path = "vendor/alsa-sys" }

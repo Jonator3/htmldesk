@@ -1,0 +1,20 @@
+# Copy of alsa-sys 0.4.0 with one change (marked "htmldesk patch"): see src/lazy.rs.
+[package]
+name = "alsa-sys"
+version = "0.4.0"
+edition = "2021"
+authors = [
+    "Pierre Krieger <pierre.krieger1708@gmail.com>",
+    "David Henningsson <coding@diwic.se>",
+]
+description = "FFI bindings for the ALSA project (Advanced Linux Sound Architecture)"
+license = "MIT"
+repository = "https://github.com/diwic/alsa-sys"
+
+[lib]
+name = "alsa_sys"
+path = "src/lib.rs"
+doctest = false
+
+[dependencies]
+libc = "0.2.178"

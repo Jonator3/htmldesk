@@ -78,6 +78,14 @@ fn audio_thread(null: bool, tx: mpsc::Sender<Result<Mixer, String>>) {
             std::thread::sleep(Duration::from_millis(10));
         }
     }
+    use rodio::cpal::{available_hosts, host_from_id};
+    if !available_hosts().into_iter().any(|id| host_from_id(id).is_ok()) {
+        // Opening the default device would panic in cpal.
+        let reason = "no audio output: ALSA (libasound.so.2) is not installed or does not work";
+        let _ = STATUS.set(reason.into());
+        let _ = tx.send(Err(reason.into()));
+        return;
+    }
     match DeviceSinkBuilder::open_default_sink() {
         Ok(mut sink) => {
             sink.log_on_drop(false);

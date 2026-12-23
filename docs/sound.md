@@ -1,7 +1,7 @@
 # Sound
 
-Built in; needs ALSA at build time (`alsa-lib`) and an audio device at run time. A missing sound file or
-device never raises: playback is silently skipped.
+Built in; needs the system's ALSA library (`libasound.so.2`, on nearly every desktop) and an audio device. The
+library is loaded when the first sound is played.
 
 ## App sounds
 

@@ -12,7 +12,7 @@ htmldesk is built from source: a Rust core (Blitz, PyO3) plus a Python package, 
 | Python | 3.10 or newer |
 | Rust | 1.96 or newer (`rustc --version`) |
 | Resources | first build: several minutes, about 8 GB RAM, 5-10 GB disk for `target/` |
-| Audio (optional) | ALSA (`alsa-lib`). Without a sound device everything else works |
+| Audio (optional) | ALSA (`alsa-lib`, `libasound2`), not needed for building. Without it or a sound device everything else works |
 | Notifications (optional) | a notification server, which desktops have, and a D-Bus session |
 | Tray (optional) | a desktop with a [system tray](tray.md) and a D-Bus session; GNOME needs the AppIndicator extension |
 
@@ -29,7 +29,7 @@ rustup default stable
 ```
 
 Other distributions need the same libraries under their own names (Wayland, xkbcommon, X11 client
-libraries, fontconfig, ALSA development packages, a Vulkan loader). They are untested.
+libraries, fontconfig, ALSA, a Vulkan loader). They are untested.
 
 ## Build and install
 
