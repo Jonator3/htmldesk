@@ -63,7 +63,7 @@ choice = await Dialog("Save changes?",
 
 ```python
 Dialog(text, buttons=None, default=0, *, title=None, parent=None, markdown=False,
-       width=None, height=None, sound=True)
+       width=None, height=None, sound=True, icon=True)
 ```
 
 - `buttons` maps each label to the value `show()` returns (any object). Default: Yes (`True`) / No (`False`).
@@ -74,7 +74,10 @@ Dialog(text, buttons=None, default=0, *, title=None, parent=None, markdown=False
 - `parent=window` makes it modal: the parent ignores mouse and keyboard until the dialog is answered.
 - The size is measured from the content (width 260-560 px, then the height at that width); `width=` /
   `height=` fix either.
-- `sound=True` plays the desktop's question sound; pass a [`SystemSound`](sound.md#system-sounds) or `False`.
+- `icon` is the [default icon](icons.md) shown left of the text (`"info"`, `"warning"`, `"error"`,
+  `"question"`, ...) or `None`. `True` (the default) picks the one matching `sound`, else `"question"`.
+- `sound=True` plays the desktop sound matching `icon` (else the question sound); pass a
+  [`SystemSound`](sound.md#system-sounds) or `False`.
 - `show()` returns a future to `await`. In synchronous code use `dialog.show(callback=fn)`; `fn(result)` is
   called and `show()` returns `None`.
 - `markdown=True` renders the text as safe markdown ([Markdown](markdown.md)).

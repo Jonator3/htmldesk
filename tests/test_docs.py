@@ -105,12 +105,12 @@ class AnimationExampleTest(AppTestCase):
     def test_gear_rotates_until_stopped(self):
         self.click("#gear-toggle")
         self.assertTrue(self.win.gear.playing)
-        self.assertEqual(self.win["gear-toggle"].inner_text, "Stop")
+        self.assertEqual(self.win["gear-toggle"].inner_text.strip(), "Stop")
         self.advance(0.1)
         self.assertIn("rotate(", self.win["gear"].style.get("transform"))
         self.click("#gear-toggle")
         self.assertFalse(self.win.gear.playing)
-        self.assertEqual(self.win["gear-toggle"].inner_text, "Rotate")
+        self.assertEqual(self.win["gear-toggle"].inner_text.strip(), "Rotate")
 
     def test_easing_buttons_fill_the_bar(self):
         names = re.findall(r'data-ease="([^"]+)"', (ROOT / "examples" / "animation" / "views" / "index.html").read_text())
@@ -124,7 +124,7 @@ class AnimationExampleTest(AppTestCase):
     def test_ball_moves_and_stops(self):
         self.click("#ball-toggle")
         self.assertTrue(self.win.running("ball"))
-        self.assertEqual(self.win["ball-toggle"].inner_text, "Stop")
+        self.assertEqual(self.win["ball-toggle"].inner_text.strip(), "Stop")
         self.advance(0.3)
         self.assertIn("top", self.win["ball"].get_attribute("style"))
         self.click("#ball-toggle")

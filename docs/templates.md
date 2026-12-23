@@ -14,7 +14,8 @@ Window("views", "index.html", data={"user": "Ada", "notes": notes})
 ```
 
 Templates see, in this order of precedence: the window's `data=`, then `htmldesk.globals` (a dict of
-app-wide values), plus `settings` (the saved [settings](themes-settings.md)) and `theme`.
+app-wide values), plus `settings` (the saved [settings](themes-settings.md)), `theme` and `icons` (the
+[default icons](icons.md)).
 
 - **Strict:** a missing variable raises `TemplateError` naming the file and line.
 - **Escaped:** `{{ text }}` is HTML-escaped. `{{ html | safe }}` opts out; use it only for markup you built.
@@ -39,7 +40,7 @@ self["list"].inner_html = self.render("rows.html", {"items": items})
 - `htmldesk.add_stylesheet("views/app.css")` / `htmldesk.add_css(text)` add CSS to every window created
   afterwards, before the page's own CSS.
 - The default stylesheet themes the form controls and defines variables (`--bg`, `--fg`, `--muted`,
-  `--border`, `--surface`, `--hover`, `--accent`, `--accent-fg`, `--danger`, `--code-bg`) for light and dark
+  `--border`, `--surface`, `--hover`, `--accent`, `--accent-fg`, `--danger`, `--warning`, `--success`, `--code-bg`) for light and dark
   ([Themes](themes-settings.md)).
 - The page body scrolls (with an overlay scroll indicator) when it is taller than the window.
 - Layout is Blitz's: flexbox, grid, tables, floats and normal flow work. Features Blitz lacks are

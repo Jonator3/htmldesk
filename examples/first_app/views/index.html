@@ -12,12 +12,12 @@
   <h1>{{ title }}</h1>
   <form id="add-form">
     <input type="text" id="text" name="text" placeholder="New task">
-    <button type="submit">Add</button>
+    <button type="submit">{{ icons.add }} Add</button>
   </form>
   <ul id="tasks">
     {% for task in tasks %}<li>{{ task }}</li>{% endfor %}
   </ul>
   <p id="status">{{ tasks | length }} tasks</p>
-  <button id="quit">Quit</button>
+  <button id="quit">{{ icons.close }} Quit</button>
 </body>
 </html>

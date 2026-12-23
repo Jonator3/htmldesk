@@ -1,11 +1,10 @@
-{% import "icons.html" as icons %}
 <style>
   .settings { max-width: 560px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
   .settings h1 { margin: 0; }
   .row { display: flex; gap: 16px; align-items: center; }
   .row > b { width: 150px; }
   .row label { display: flex; gap: 4px; align-items: center; }
-  .icon { display: block; }
+  #back .htmldesk-icon { display: block; }
   #back { padding: 5px 9px; }
   .section { display: flex; flex-direction: column; gap: 8px; }
   #domains { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -15,7 +14,7 @@
   .hint { opacity: 0.7; font-size: 13px; }
 </style>
 <div class="settings">
-  <div class="row"><button id="back" title="Back">{{ icons.svg("back") }}</button><h1>Settings</h1></div>
+  <div class="row"><button id="back" title="Back">{{ icons.back }}</button><h1>Settings</h1></div>
 
   <div class="row"><b>Theme</b>
     <label><input type="radio" name="theme" value="light" id="theme-light"> Light</label>
@@ -44,7 +43,7 @@
     <ul id="domains"></ul>
     <div class="row">
       <input type="text" id="domain" placeholder="example.com" style="flex: 1">
-      <button id="add-domain">Add</button>
+      <button id="add-domain">{{ icons.add }} Add</button>
     </div>
     <div id="domain-msg" class="hint"></div>
   </div>

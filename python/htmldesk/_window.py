@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import _aio, _app, _assets, _dev, _external, _frames, _markdown, _settings, _theme
+from ._icons import template_icons
 from ._events import AppEvent, EventType
 from ._native import Element, TemplateError, _NativeWindow, _Templates  # noqa: F401
 from ._on import bind, unbind
@@ -130,7 +131,8 @@ class Window(_NativeWindow):
 
     # --- page building --------------------------------------------------------------------
     def _context(self, data=None):
-        context = dict(_app.template_globals)
+        context = {"icons": template_icons}
+        context.update(_app.template_globals)
         from ._settings import instance as settings
 
         context["settings"] = settings.as_dict()

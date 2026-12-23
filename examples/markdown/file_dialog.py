@@ -13,7 +13,6 @@ from pathlib import Path
 
 import htmldesk
 from htmldesk import Dialog, EventType, SystemSound
-from htmldesk._external import WARNING_ICON
 
 _STYLE = """
 <style>
@@ -25,10 +24,11 @@ _STYLE = """
   .fd-tree { width: 250px; }
   .fd-files { flex: 1; }
   .fd-row { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 4px; font-size: 14px; white-space: nowrap; }
-  .fd-row .tw { display: inline-block; width: 16px; text-align: center; color: var(--muted); }
+  .fd-row .tw { display: inline-block; width: 16px; height: 16px; color: var(--muted); }
+  .fd-row .nm, .fd-file { display: flex; align-items: center; gap: 5px; }
   .fd-row .nm, .fd-file { padding: 1px 4px; border-radius: 4px; }
   .fd-row .nm.cur, .fd-file.cur { background: var(--accent); color: #fff; }
-  .fd-file { display: block; font-size: 14px; padding: 3px 8px; white-space: nowrap; }
+  .fd-file { font-size: 14px; padding: 3px 8px; white-space: nowrap; }
   .fd-file.dim { color: var(--muted); }
   .fd-name { display: flex; gap: 10px; align-items: center; }
   .fd-name input { flex: 1; }
@@ -39,7 +39,7 @@ _STYLE = """
 
 _PAGE = _STYLE + """
 <div class="fd">
-  <div class="fd-bar"><button id="fd-up" title="Parent folder">&#8593; Up</button><span class="fd-path" id="fd-path"></span></div>
+  <div class="fd-bar"><button id="fd-up" title="Parent folder">__UP__ Up</button><span class="fd-path" id="fd-path"></span></div>
   <div class="fd-main"><div class="fd-tree" id="fd-tree"></div><div class="fd-files" id="fd-files"></div></div>
   <div class="fd-name"><b>Name</b><input type="text" id="fd-name"><button id="fd-ok" class="fd-ok">OK</button></div>
   <div class="fd-msg" id="fd-msg"></div>
@@ -47,7 +47,7 @@ _PAGE = _STYLE + """
 """
 
 # the dialog text box keeps newlines (pre-wrap), so the page is written on one line
-_PAGE = "".join(line.strip() for line in _PAGE.splitlines())
+_PAGE = "".join(line.strip() for line in _PAGE.splitlines()).replace("__UP__", htmldesk.icon("up", 16))
 
 MARKDOWN_SUFFIXES = (".md", ".markdown")
 
@@ -100,7 +100,7 @@ class FileDialog(Dialog):
         # The dialog's own button row is hidden: the button sits next to the name field instead, and
         # closing the window (or Escape) is the cancel.
         super().__init__("", {label: True}, default=label, title=title,
-                         parent=parent, width=680, height=410, sound=False)
+                         parent=parent, width=680, height=410, sound=False, icon=None)
         self.mode = mode
         self.cwd = Path(cwd)
         self.name = name
@@ -130,9 +130,12 @@ class FileDialog(Dialog):
             classes = "fd-file"
             if file_name == typed:
                 classes += " cur"
+            kind = "markdown"
             if not file_name.lower().endswith(MARKDOWN_SUFFIXES):
                 classes += " dim"
-            rows.append(f'<span class="{classes}" data-file="{_attr(file_name)}">{html.escape(file_name)}</span>')
+                kind = "file"
+            rows.append(f'<span class="{classes}" data-file="{_attr(file_name)}">'
+                        f'{htmldesk.icon(kind, 16)}{html.escape(file_name)}</span>')
         self["fd-files"].inner_html = "".join(rows) or '<span class="fd-file dim">(no files)</span>'
 
     def scroll_to_current(self):
@@ -148,12 +151,13 @@ class FileDialog(Dialog):
         opened = path in self.expanded
         children = _subfolders(path) if opened else []
         has_children = bool(children) or (not opened and bool(_subfolders(path, limit=1)))
-        arrow = ("&#9662;" if opened else "&#9656;") if has_children else ""
+        arrow = htmldesk.icon("chevron-down" if opened else "chevron-right", 16) if has_children else ""
         current = " cur" if path == self.cwd else ""
         out = [
             f'<div class="fd-row" style="padding-left:{4 + depth * 16}px">'
             f'<span class="tw" data-toggle="{_attr(path)}">{arrow}</span>'
-            f'<span class="nm{current}" data-dir="{_attr(path)}">{html.escape(label)}</span></div>'
+            f'<span class="nm{current}" data-dir="{_attr(path)}">'
+            f'{htmldesk.icon("home" if path == self.home else "folder", 16)}{html.escape(label)}</span></div>'
         ]
         for child in children:
             out.append(self._node(child.name, child, depth + 1))
@@ -234,7 +238,7 @@ class OverwriteDialog(Dialog):
         target = Path(target)
         super().__init__("", {"Replace": True, "Choose another name": False}, default="Choose another name",
                          title="Confirm Save As", parent=parent, width=500, height=235,
-                         sound=SystemSound.WARNING)
+                         sound=SystemSound.WARNING, icon="warning")
         self.target = target
         try:
             info = target.stat()
@@ -246,15 +250,14 @@ class OverwriteDialog(Dialog):
             rows.append(("New content", _size_text(new_size)))
         table = "".join(f'<tr><td class="ow-key">{html.escape(k)}</td><td>{html.escape(v)}</td></tr>' for k, v in rows)
         self["text"].inner_html = "".join((
-            '<style>.ow { display: flex; gap: 14px; white-space: normal; } .ow-icon { color: var(--md-warning, #9a6700); padding-top: 2px; }',
-            '.ow-icon svg { width: 28px; height: 28px; } .ow-body { flex: 1; min-width: 0; }',
+            '<style>.ow { white-space: normal; }',
             '.ow-path { font-family: "Noto Sans Mono", monospace; font-size: 13px; color: var(--muted); margin: 4px 0 10px; }',
             '.ow-note { font-size: 13px; color: var(--muted); margin-top: 10px; } .ow-key { color: var(--muted); padding-right: 14px; }</style>',
-            f'<div class="ow"><div class="ow-icon">{WARNING_ICON}</div><div class="ow-body">',
+            '<div class="ow">',
             f'<b>{html.escape(target.name)}</b> already exists.',
             f'<div class="ow-path">{html.escape(str(target.parent))}</div>',
             f'<table>{table}</table>',
-            '<div class="ow-note">Replacing it cannot be undone.</div></div></div>',
+            '<div class="ow-note">Replacing it cannot be undone.</div></div>',
         ))
 
 

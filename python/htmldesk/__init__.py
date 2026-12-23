@@ -16,6 +16,7 @@
 
 App-wide settings live on the module: :func:`set_app_id`, :func:`set_icon`, :func:`set_theme`,
 :data:`settings`, :data:`globals`, :func:`add_stylesheet`, :func:`set_dev`, :func:`set_volume`.
+Default icons: :func:`icon`, :func:`icon_path`, :func:`icon_names`.
 Inline styles: :mod:`htmldesk.style`. Sound: :class:`Sound`, :func:`play_sound`,
 :func:`play_system_sound`. Animation: :func:`animate`, :func:`sequence`, :func:`parallel`, :mod:`htmldesk.animation`.
 """
@@ -75,6 +76,7 @@ from .animation import (
     wait,
 )
 from ._frames import Frame
+from ._icons import icon, icon_names, icon_path
 from ._on import bind, on
 from ._window import Window
 from .dialog import Dialog
@@ -224,6 +226,9 @@ __all__ = [
     "remove_trusted_domain",
     "set_trusted_domains",
     "globals",
+    "icon",
+    "icon_names",
+    "icon_path",
     "is_dev",
     "on",
     "quit",

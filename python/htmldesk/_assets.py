@@ -10,11 +10,13 @@ DEFAULT_CSS = """
   --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0;
   --surface: #f6f8fa; --hover: #eaeef2; --code-bg: #eff1f3;
   --accent: #0969da; --accent-fg: #ffffff; --danger: #d1242f;
+  --warning: #9a6700; --success: #1a7f37;
 }
 :root[data-theme="dark"] {
   --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #3d444d;
   --surface: #151b23; --hover: #212830; --code-bg: #1c2128;
   --accent: #4493f8; --accent-fg: #0d1117; --danger: #f85149;
+  --warning: #d29922; --success: #3fb950;
 }
 html, body { background: var(--bg); color: var(--fg); }
 body { font-family: "Noto Sans", sans-serif; font-size: 14px; line-height: 1.45; }
@@ -51,9 +53,20 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 /* and always on a white box, so use the accent colour: visible in light and dark. */
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); color: var(--accent); }
 
+/* Default icons (htmldesk.icon(), {{ icons.name }}) */
+.htmldesk-icon { display: inline-block; vertical-align: middle; flex: none; }
+
 /* Dialog (htmldesk.Dialog) */
 .htmldesk-dialog { padding: 20px; }
 .htmldesk-dialog-text { white-space: pre-wrap; margin-bottom: 20px; font-size: 15px; line-height: 1.4; }
+/* with an icon, the icon sits left of the text */
+.htmldesk-dialog-body { display: flex; gap: 14px; align-items: flex-start; }
+.htmldesk-dialog-body .htmldesk-dialog-text { flex: 1; min-width: 0; }
+.htmldesk-dialog-icon { flex: none; color: var(--accent); }
+.htmldesk-dialog-icon .htmldesk-icon { display: block; }
+.htmldesk-dialog-icon.warning { color: var(--warning); }
+.htmldesk-dialog-icon.error { color: var(--danger); }
+.htmldesk-dialog-icon.success { color: var(--success); }
 .htmldesk-dialog-buttons { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .htmldesk-dialog-buttons button { padding: 7px 16px; font-size: 15px; }
 .htmldesk-dialog-buttons button.default {

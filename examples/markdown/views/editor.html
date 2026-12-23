@@ -1,4 +1,3 @@
-{% import "icons.html" as icons %}
 <style>
   body { margin: 0; }
   .app { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px; gap: 8px; }
@@ -6,7 +5,7 @@
   .bar .grow { flex: 1; }
   .panes { display: flex; gap: 12px; flex: 1; min-height: 0; }
   .pane { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .icon { display: block; }
+  .bar button .htmldesk-icon { display: block; }
   button:disabled { opacity: 0.35; }
   button { padding: 5px 9px; }
   .modes { display: flex; }
@@ -20,16 +19,16 @@
 </style>
 <div class="app">
   <div class="bar">
-    <button id="open-file" title="Open…">{{ icons.svg("open") }}</button>
-    <button id="save-as" title="Save as…">{{ icons.svg("save") }}</button>
-    <button id="nav-back" title="Back (Alt+Left)" disabled>{{ icons.svg("back") }}</button>
+    <button id="open-file" title="Open…">{{ icons.open }}</button>
+    <button id="save-as" title="Save as…">{{ icons.save }}</button>
+    <button id="nav-back" title="Back (Alt+Left)" disabled>{{ icons.back }}</button>
     <b id="doc-title">Markdown editor</b>
     <span class="grow"></span>
     <span id="count"></span>
     <span class="modes">
-      <button id="mode-source" title="Source only">{{ icons.svg("source") }}</button><button id="mode-both" title="Source and preview">{{ icons.svg("both") }}</button><button id="mode-preview" title="Preview only">{{ icons.svg("preview") }}</button>
+      <button id="mode-source" title="Source only">{{ icons.source }}</button><button id="mode-both" title="Source and preview">{{ icons.both }}</button><button id="mode-preview" title="Preview only">{{ icons.preview }}</button>
     </span>
-    <button id="settings" title="Settings">{{ icons.svg("settings") }}</button>
+    <button id="settings" title="Settings">{{ icons.settings }}</button>
   </div>
   <div class="panes" id="panes">
     <div class="pane" id="source-pane">
