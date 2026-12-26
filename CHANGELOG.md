@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.2](https://github.com/Jonator3/htmldesk/compare/v0.5.1...v0.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* autofocus works ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+* draw latin, roman, greek and leading-zero list numbers ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+* draw SVG text that has no font ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+* Enter and Space operate buttons, links, summaries, checkboxes and radios ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+* hide loose text in a closed &lt;details&gt; ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+* label reset and submit buttons that have no value ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+* limit CSS animations to 60 frames per second ([#13](https://github.com/Jonator3/htmldesk/issues/13)) ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+* send RESIZE events for elements and windows, with width and height ([1e1410f](https://github.com/Jonator3/htmldesk/commit/1e1410f8c04405569b4fbb2d11dfeb0df770e509))
+
 ## [0.5.1](https://github.com/Jonator3/htmldesk/compare/v0.5.0...v0.5.1) (2026-12-23)
 
 
