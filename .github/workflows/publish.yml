@@ -1,0 +1,162 @@
+name: Publish
+
+# The Release workflow creates a GitHub release when a new version is merged; that starts this one.
+# Uploads use PyPI's Trusted Publishing, so there is no token to store or renew. PyPI has to know this
+# repository, this file name and the environment ("pypi" / "testpypi").
+#
+# GitHub starts no workflow for releases made with the built-in token. When RELEASE_PLEASE_TOKEN is missing or
+# expired, start this one by hand: "Run workflow", choose the tag vX.Y.Z, target "pypi".
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to upload
+        type: choice
+        options: [nowhere, testpypi, pypi]
+        default: nowhere
+
+permissions:
+  contents: read
+
+# An upload that is cut off leaves half a release on PyPI, and files there cannot be replaced.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TARGET: ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+
+jobs:
+  sdist:
+    name: Source package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Tag and version match
+        if: ${{ env.TARGET == 'pypi' }}
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "$GITHUB_REF" != "refs/tags/v$version" ]; then
+            echo "::error::PyPI uploads run from the tag v$version, not from $GITHUB_REF"
+            exit 1
+          fi
+
+      - name: Build
+        run: |
+          pip install "maturin>=1.9,<2"
+          maturin sdist -o dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheel:
+    name: Wheel (x86_64)
+    needs: sdist
+    runs-on: ubuntu-24.04
+    container: quay.io/pypa/manylinux_2_28_x86_64
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # No build cache: other workflows can write to it, and these files go to users.
+      - name: Build
+        run: |
+          export HOME=/root      # GitHub sets another home here, and rustup objects when it is not root's own
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          export PATH="$HOME/.cargo/bin:/opt/python/cp310-cp310/bin:$PATH"
+          pip install "maturin[patchelf]>=1.9,<2"
+          maturin build --release --strip --locked --compatibility manylinux_2_28 -o dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-wheel-x86_64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  check:
+    name: Check the packages
+    needs: [sdist, wheel]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: PyPI accepts the metadata
+        run: |
+          pip install twine
+          twine check --strict dist/*
+
+      # A bundled library would need its own licence text, and a bundled ALSA does not find the user's sound setup.
+      - name: No bundled libraries
+        run: |
+          if unzip -l dist/*.whl | grep -F 'htmldesk.libs/'; then
+            echo "::error::The wheel bundles system libraries"
+            exit 1
+          fi
+
+      - name: The wheel opens a window
+        env:
+          HTMLDESK_HEADLESS: "1"
+        run: |
+          pip install dist/*.whl
+          python - <<'EOF'
+          import htmldesk
+
+          window = htmldesk.Window(html="<p id='text'>Hello</p>")
+          assert window["text"].inner_text == "Hello"
+          htmldesk.run()
+          EOF
+
+  publish:
+    name: Upload
+    needs: check
+    if: ${{ github.event_name == 'release' || inputs.target != 'nowhere' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ github.event_name == 'release' && 'pypi' || inputs.target }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: Upload to TestPyPI
+        if: ${{ env.TARGET == 'testpypi' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+      - name: Upload to PyPI
+        if: ${{ env.TARGET == 'pypi' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
