@@ -3,7 +3,7 @@ name: Release
 # Reads the conventional commits on main and keeps one release pull request up to date.
 # That pull request bumps the version (pyproject.toml, Cargo.toml, Cargo.lock) and writes CHANGELOG.md.
 # It is then set to merge by itself as soon as the required checks pass. The merge creates the tag
-# (v0.1.0, ...) and a GitHub release. Nothing is pushed to main directly and nothing goes to PyPI.
+# (v0.1.0, ...) and a GitHub release, which starts the Publish workflow (PyPI). Nothing is pushed to main directly.
 #
 # Needs the repository secret RELEASE_PLEASE_TOKEN (fine-grained token: Contents and Pull requests,
 # read and write). Pull requests opened or merged with the built-in token do not start other workflows,
