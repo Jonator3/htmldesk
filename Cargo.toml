@@ -17,7 +17,7 @@ pyo3 = { version = "0.30", features = ["abi3-py310"] }
 
 # Blitz: HTML/CSS engine (no JavaScript engine in here)
 # default features carry fonts (system-fonts), SVG (svg), woff; floats adds CSS float
-blitz-dom = { version = "=0.3.0-beta.8", features = ["floats", "scrollbars"] }
+blitz-dom = { version = "=0.3.0-beta.8", features = ["floats", "scrollbars", "autofocus"] }
 blitz-html = { version = "=0.3.0-beta.8", default-features = false }
 # blitz-shell pulls blitz-paint in without default features; "svg" is what actually draws SVG
 blitz-paint = { version = "=0.3.0-beta.8", features = ["svg", "scrollbars"] }

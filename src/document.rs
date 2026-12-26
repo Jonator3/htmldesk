@@ -79,7 +79,24 @@ impl EventHandler for PyEventHandler {
         _doc: &mut dyn Document,
         event_state: &mut EventState,
     ) {
-        let kind_id = event.data.kind().discriminant();
+        let mut kind_id = event.data.kind().discriminant();
+        let mut chain = chain.to_vec();
+        match event.data {
+            DomEventData::Resize(r) => {
+                let size = (r.border_box_width, r.border_box_height);
+                if !self.shared.resize.borrow_mut().is_change(event.target, size) {
+                    return;
+                }
+            }
+            // The engine sends it to the document node, where Python cannot listen
+            DomEventData::WindowResize(_) => {
+                event.target = self.shared.doc.borrow().root_element().id;
+                chain = vec![event.target];
+                kind_id = DomEventKind::Resize.discriminant();
+            }
+            _ => {}
+        }
+        let chain = chain.as_slice();
         // A drop is accepted when a `dragover` is cancelled. To keep drop zones simple, an
         // element (or an ancestor) with a DROP listener accepts drops without any extra code.
         if matches!(event.data, DomEventData::DragOver(_)) {

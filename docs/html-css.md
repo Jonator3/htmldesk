@@ -24,7 +24,7 @@ only drops its own declaration or rule.
 |---|---|
 | `text`, `password`, `email`, `search`, `number` | text fields. `number` takes any text: check it in Python |
 | `checkbox`, `radio` | work, radio buttons of one `name` as a group |
-| `submit`, `button`, `file` | work. `reset` works too, but needs a `value` (or use `<button type="reset">`): it has no text of its own |
+| `submit`, `reset`, `button`, `file` | work. `submit` and `reset` have a label of their own, `button` needs a `value` |
 | `range`, `color`, `date`, `time` | **not usable**: drawn as a small empty box |
 
 ### Not available
@@ -37,13 +37,12 @@ only drops its own declaration or rule.
 | `<video>`, `<audio>`, `<canvas>`, `<picture>`, `srcset` | `<img>`, [sound](sound.md), inline SVG |
 | `<script>`, `on...=` attributes | [Python handlers](events.md). Dev mode warns about both |
 | `<q>` quotation marks, `<ol type>`, `<ol reversed>`, `<table border>`, `<bdo>`, `<ruby>` layout, MathML | write the marks, use CSS (`list-style-type`, `border`) |
-| `<text>` in an SVG | HTML text placed over it |
 
 Attributes without effect: `placeholder`, `readonly` (the text can still be edited), `maxlength`, `required` and other
-form checks, `autofocus` (call `element.focus()`), `contenteditable`, `title` (no tooltip), `alt` (a missing picture leaves
+form checks, `contenteditable`, `title` (no tooltip), `alt` (a missing picture leaves
 an empty space), `disabled` on a `<fieldset>` (disable each control).
 
-A closed `<details>` hides only elements: put its text into a `<p>` or `<div>`.
+`autofocus` works, also after `navigate()`.
 
 ## CSS
 
@@ -69,7 +68,7 @@ A closed `<details>` hides only elements: put its text into a `<p>` or `<div>`.
 | `line-height`, `letter-spacing`, `word-spacing`, `text-align`, `text-indent`, `text-transform`, `direction` | `hyphens`, `&shy;`, `tab-size`, `text-wrap: balance` |
 | `text-decoration` (line, style, colour, thickness, offset), `text-shadow` | |
 | `white-space`, `overflow-wrap`, `word-break` | `text-overflow: ellipsis`, `line-clamp` (long text is just cut off) |
-| `list-style-type`: `disc`, `circle`, `square`, `decimal`, `lower-alpha`, `upper-alpha`, `none`, or a text such as `"- "`; `list-style-position` | other types (roman numerals, `lower-latin`, ...) and `@counter-style` draw an empty box; `list-style-image`, `quotes` |
+| `list-style-type`: `disc`, `circle`, `square`, `decimal`, `decimal-leading-zero`, `lower-alpha`, `upper-alpha`, `lower-latin`, `upper-latin`, `lower-roman`, `upper-roman`, `lower-greek`, `none`, or a text such as `"- "`; `list-style-position` | `@counter-style`; other types count in `decimal`; `list-style-image`, `quotes` |
 
 The bundled fonts have the weights regular and bold.
 
@@ -99,10 +98,8 @@ For light and dark, prefer the [theme variables](themes-settings.md): they also 
 
 ### Transitions and animations
 
-`transition` and `@keyframes` work. But while one runs, the window redraws as often as it can: on a test display
-an endless CSS animation used about six times the processor time of the same movement made with
-[`animate()`](animation.md), which draws at most about 60 times a second. A short `transition` on `:hover` is fine; for
-anything longer or endless use `animate()`.
+`transition` and `@keyframes` work and draw at most 60 frames a second. Each frame redraws the whole window, so for
+long or endless movement [`animate()`](animation.md) is the cheaper choice.
 
 ## Pictures
 

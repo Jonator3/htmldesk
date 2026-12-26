@@ -25,6 +25,7 @@ use winit_core::icon::{Icon, RgbaIcon};
 use winit_core::monitor::Fullscreen;
 use winit_core::window::{Theme, Window, WindowAttributes, WindowId};
 
+use crate::pacing::FramePacer;
 use crate::document::GuiDocument;
 use crate::window::{APP_ID, DEFAULT_ICON, Phase, RT, Wake, WindowState, notify_closed, set_proxy};
 use crate::{aio, anim, notify, pyapi, tray};
@@ -104,6 +105,7 @@ where
         make_renderer: Box::new(make_renderer),
         states: HashMap::new(),
         surfaces_ready: false,
+        pacer: FramePacer::default(),
     };
     event_loop
         .run_app(Box::new(app))
@@ -216,6 +218,7 @@ struct GuiApp<R: WindowRenderer> {
     states: HashMap<WindowId, Rc<WindowState>>,
     /// Windows can only be created once the event loop allows surfaces.
     surfaces_ready: bool,
+    pacer: FramePacer,
 }
 
 impl<R: WindowRenderer + 'static> GuiApp<R> {
@@ -272,6 +275,7 @@ impl<R: WindowRenderer + 'static> GuiApp<R> {
         }
         // Drop the window before anything else, see https://github.com/rust-windowing/winit/issues/4135
         drop(self.inner.windows.remove(&id));
+        self.pacer.forget(id);
         if let Some(state) = self.states.remove(&id) {
             Python::attach(|py| notify_closed(py, &state));
         }
@@ -301,6 +305,7 @@ impl<R: WindowRenderer + 'static> GuiApp<R> {
             .borrow_mut()
             .set_shell_provider(Arc::new(DummyShellProvider));
         drop(self.inner.windows.remove(&id));
+        self.pacer.forget(id);
         self.states.remove(&id);
         self.exit_if_empty(el);
     }
@@ -417,6 +422,12 @@ impl<R: WindowRenderer + 'static> ApplicationHandler for GuiApp<R> {
         }
         let is_redraw = matches!(event, WindowEvent::RedrawRequested);
         let started = Instant::now();
+        if is_redraw && let Some(state) = self.states.get(&id) {
+            let animating = state.shared.doc.borrow().is_animating();
+            if !self.pacer.admit(id, animating, started) {
+                return;
+            }
+        }
         self.inner.window_event(el, id, event);
         if is_redraw {
             note_frame(started);
@@ -476,6 +487,13 @@ impl<R: WindowRenderer + 'static> ApplicationHandler for GuiApp<R> {
             aio::note_handler_ran();
         }
         let mut wake = animating.map(|wait| Instant::now() + wait);
+        let windows = &self.inner.windows;
+        let held = self.pacer.release(Instant::now(), |id| {
+            if let Some(view) = windows.get(&id) {
+                view.window.request_redraw();
+            }
+        });
+        wake = [wake, held].into_iter().flatten().min();
         if aio::needs_pump() && Python::attach(aio::pump) {
             // Coroutines are waiting (timers, I/O): come back soon even without window events.
             let tick = Instant::now() + ASYNC_TICK;

@@ -37,6 +37,11 @@ pub(crate) fn handle_key_or_input_event(
             return;
         }
 
+        // htmldesk patch, before text input: Space would otherwise become a `keypress`
+        if super::activation::key_down(doc, target, event, timestamp) {
+            return;
+        }
+
         if event.state.is_pressed()
             && event.modifiers.contains(ACTION_MOD)
             && let Key::Character(key) = &event.key

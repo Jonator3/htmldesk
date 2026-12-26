@@ -346,6 +346,8 @@ pub struct BaseDocument {
     pub(crate) window_focused: bool,
     /// The node which is currently focussed (if any)
     pub(crate) focus_node_id: Option<NodeId>,
+    /// htmldesk patch: the control that waits for Space to be released
+    pub(crate) space_pressed_node_id: Option<NodeId>,
     /// The last committed value of the currently focused text input (if any), used to
     /// decide whether to dispatch a `change` event on Enter or blur.
     pub(crate) focused_input_committed_value: Option<String>,
@@ -594,6 +596,7 @@ impl BaseDocument {
             last_client_pointer_position: None,
             window_focused: true,
             focus_node_id: None,
+            space_pressed_node_id: None,
             focused_input_committed_value: None,
             ime_composition: None,
             active_node_id: None,

@@ -69,7 +69,7 @@ Dialog(text, buttons=None, default=0, *, title=None, parent=None, markdown=False
 ```
 
 - `buttons` maps each label to the value `show()` returns (any object). Default: Yes (`True`) / No (`False`).
-- `default` is the highlighted button, by index or label; Enter presses it. Escape or closing the window
+- `default` is the highlighted button, by index or label; Enter presses it, unless another button has the focus. Escape or closing the window
   returns `None`.
 - `dialog.answer(value)` answers an open dialog from Python and `dialog.press_button("Yes")` presses a button by
   its label. `RuntimeError` when it is not open.
