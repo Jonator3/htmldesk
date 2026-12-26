@@ -79,6 +79,9 @@ WORKS = {
     "textarea": element("<textarea></textarea>"),
     "file input": element("<input type=file>"),
     "svg": element('<svg width=40 height=40><circle cx=20 cy=20 r=18 fill="red"/></svg>'),
+    "reset without value": element("<input type=reset>"),
+    "svg text": (("", "<svg width=90 height=40><text x=5 y=20>hi</text></svg>"), ("", "<svg width=90 height=40></svg>")),
+    "list counters": css("ul{list-style-type:upper-roman}", "ul{list-style-type:decimal}", "<ul><li>a</ul>"),
     "dialog open": element("<dialog open>x</dialog>"),
     "details open": (("", "<details open><summary>a</summary><p>b</p></details>"), ("", "<details><summary>a</summary><p>b</p></details>")),
 }
@@ -118,7 +121,6 @@ MISSING = {
     "canvas": element("<canvas width=60 height=30></canvas>"),
     "caption": (("", "<table><caption>c</caption><tr><td>a</table>"), ("", "<table><tr><td>a</table>")),
     "placeholder": (("", "<input placeholder=x>"), ("", FIELD)),
-    "svg text": (("", "<svg width=90 height=40><text x=5 y=20>hi</text></svg>"), ("", "<svg width=90 height=40></svg>")),
 }
 
 

@@ -12,4 +12,5 @@ if "${PYTHON:-python3}" -c "import dbus_fast" 2>/dev/null; then
 else
     echo "skipped tray_driver.py and notify_driver.py (need: pip install dbus-fast)"
 fi
+xvfb-run -a -s "-screen 0 1100x800x24" "${PYTHON:-python3}" frames_driver.py || exit 1
 exec xvfb-run -a -s "-screen 0 1200x800x24" "${PYTHON:-python3}" sync_driver.py

@@ -11,6 +11,8 @@ use std::rc::Rc;
 use blitz_dom::{BaseDocument, NodeId};
 use pyo3::prelude::*;
 
+use crate::resize::ResizeWatch;
+
 /// One registered Python event listener.
 pub struct Listener {
     pub id: u64,
@@ -30,6 +32,7 @@ pub struct Shared {
     pub doc: Rc<RefCell<BaseDocument>>,
     pub listeners: RefCell<HashMap<ListenerKey, Vec<Listener>>>,
     next_listener_id: Cell<u64>,
+    pub resize: RefCell<ResizeWatch>,
     /// How many Python event handlers are running right now (they can nest).
     handler_depth: Cell<u32>,
     /// Nodes that a handler removed and wanted freed: Blitz still looks at the event's target
@@ -43,6 +46,7 @@ impl Shared {
             doc: Rc::new(RefCell::new(doc)),
             listeners: RefCell::new(HashMap::new()),
             next_listener_id: Cell::new(1),
+            resize: RefCell::default(),
             handler_depth: Cell::new(0),
             removed: RefCell::new(Vec::new()),
         })

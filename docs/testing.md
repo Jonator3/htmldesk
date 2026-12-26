@@ -284,5 +284,3 @@ own fixture around `headless()`.
 - What the desktop does: window decorations, placement, focus between applications, native file choosers.
 - Scale factors other than 1, input methods (IME).
 - The renderer used on screen: screenshots always come from the CPU renderer.
-- `EventType.RESIZE` is never sent, on screen or headless.
-- As on screen, the Space key does not yet toggle a focused checkbox.

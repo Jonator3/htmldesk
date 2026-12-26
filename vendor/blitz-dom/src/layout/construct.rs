@@ -291,6 +291,15 @@ fn push_non_whitespace_children_and_pseudos(layout_children: &mut ThinVec<NodeId
     }
 }
 
+fn is_closed_details(node: &Node) -> bool {
+    node.data.is_element_with_tag_name(&local_name!("details")) && node.attr(local_name!("open")).is_none()
+}
+
+fn push_non_text_children_and_pseudos(layout_children: &mut ThinVec<NodeId>, node: &Node) {
+    push_non_whitespace_children_and_pseudos(layout_children, node);
+    layout_children.retain(|child_id| node.with(*child_id).data.kind() != NodeKind::Text);
+}
+
 /// Result of classifying the in-flow children of a flow container as
 /// all-block, all-inline and/or all-out-of-flow.
 struct FlowClassification {
@@ -517,6 +526,11 @@ fn collect_layout_children_with_wrap(
         if node.children.is_empty() && node.before().is_none() && node.after().is_none() {
             return;
         }
+    }
+
+    // htmldesk patch: CSS hides the elements of a closed `<details>`, but it cannot match its loose text
+    if is_closed_details(&doc.nodes[container_node_id]) {
+        return push_non_text_children_and_pseudos(&mut out.children, &doc.nodes[container_node_id]);
     }
 
     let container_display = doc.nodes[container_node_id].display_style().unwrap_or(

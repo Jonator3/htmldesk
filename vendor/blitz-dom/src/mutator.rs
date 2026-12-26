@@ -315,12 +315,24 @@ impl DocumentMutator<'_> {
         }
     }
 
+    fn rebuild_details(&mut self, node_id: NodeId) {
+        let node = &mut self.doc.nodes[node_id];
+        if node.data.is_element_with_tag_name(&local_name!("details")) {
+            node.insert_damage(ALL_DAMAGE);
+        }
+    }
+
     pub fn set_attribute(&mut self, node_id: NodeId, name: QualName, value: &str) {
         let node_is_in_document = self.doc.nodes[node_id].flags.is_in_document();
         if node_is_in_document {
             self.doc.snapshot_node(node_id, &name.local);
 
             self.restyle_for_attribute_change(node_id, &name.local);
+        }
+
+        // htmldesk patch: opening a `<details>` must build its loose text again
+        if name.local == local_name!("open") {
+            self.rebuild_details(node_id);
         }
 
         if name.expanded() == nsname!("id") && node_is_in_document {
@@ -483,6 +495,11 @@ impl DocumentMutator<'_> {
             self.doc.snapshot_node(node_id, &name.local);
 
             self.restyle_for_attribute_change(node_id, &name.local);
+        }
+
+        // htmldesk patch: opening a `<details>` must build its loose text again
+        if name.local == local_name!("open") {
+            self.rebuild_details(node_id);
         }
 
         if name.expanded() == nsname!("id") && node_is_in_document {
@@ -1599,8 +1616,18 @@ impl<'doc> DocumentMutator<'doc> {
             return;
         }
 
-        if let Some(value) = value.filter(|_| data.is_button_input()) {
+        // htmldesk patch: submit and reset buttons without a `value` have a label, as in a browser
+        let label = value.or(match type_attr {
+            Some("submit") => Some("Submit"),
+            Some("reset") => Some("Reset"),
+            _ => None,
+        });
+        if let Some(value) = label.filter(|_| data.is_button_input()) {
             let value = value.to_string();
+            // Moving the element runs this again
+            if !self.doc.nodes[target_id].children.is_empty() {
+                return;
+            }
             let id = self.create_text_node(&value);
             self.append_children(target_id, &[id]);
             return;

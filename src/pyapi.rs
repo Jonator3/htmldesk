@@ -1042,6 +1042,9 @@ fn add_listeners(
         return Err(PyTypeError::new_err("the event handler must be callable"));
     }
     for (kind, member) in parse_event_types(py, types)? {
+        if kind == DomEventKind::Resize.discriminant() {
+            shared.resize.borrow_mut().watch(&mut shared.doc.borrow_mut(), node);
+        }
         let key = (node, kind);
         let mut map = shared.listeners.borrow_mut();
         let list = map.entry(key).or_default();
@@ -1073,6 +1076,9 @@ fn remove_listeners(
             list.retain(|l| !l.callback.bind(py).is(callback));
             if list.is_empty() {
                 map.remove(&key);
+                if kind == DomEventKind::Resize.discriminant() {
+                    shared.resize.borrow_mut().unwatch(&mut shared.doc.borrow_mut(), node);
+                }
             }
         }
     }
@@ -1109,6 +1115,11 @@ pub struct PyEvent {
     delta_x: Option<f64>,
     #[pyo3(get)]
     delta_y: Option<f64>,
+    /// `RESIZE` events: the new size in CSS pixels.
+    #[pyo3(get)]
+    width: Option<f64>,
+    #[pyo3(get)]
+    height: Option<f64>,
     #[pyo3(get)]
     key: Option<String>,
     #[pyo3(get)]
@@ -1182,6 +1193,8 @@ struct EventData {
     button: Option<u8>,
     delta_x: Option<f64>,
     delta_y: Option<f64>,
+    width: Option<f64>,
+    height: Option<f64>,
     key: Option<String>,
     code: Option<String>,
     value: Option<String>,
@@ -1213,6 +1226,8 @@ impl EventData {
                 "button" => data.button = value.extract()?,
                 "delta_x" => data.delta_x = value.extract()?,
                 "delta_y" => data.delta_y = value.extract()?,
+                "width" => data.width = value.extract()?,
+                "height" => data.height = value.extract()?,
                 "key" => data.key = value.extract()?,
                 "code" => data.code = value.extract()?,
                 "value" => data.value = value.extract()?,
@@ -1306,6 +1321,8 @@ fn fire(
                     button: data.button,
                     delta_x: data.delta_x,
                     delta_y: data.delta_y,
+                    width: data.width,
+                    height: data.height,
                     key: data.key.clone(),
                     code: data.code.clone(),
                     value: data.value.clone(),
@@ -1403,6 +1420,14 @@ pub fn dispatch(
             data.files = transfer.files().map(|p| p.to_path_buf()).collect();
             data.text = transfer.get_data("text/plain");
             data.data_types = transfer.types();
+        }
+        DomEventData::Resize(r) => {
+            data.width = Some(r.border_box_width.into());
+            data.height = Some(r.border_box_height.into());
+        }
+        DomEventData::WindowResize(r) => {
+            data.width = Some(r.width.into());
+            data.height = Some(r.height.into());
         }
         DomEventData::Input(i) | DomEventData::Change(i) => data.value = Some(i.value.clone()),
         DomEventData::Submit(s) => match build_form_data(py, shared, event.target, s.submitter) {

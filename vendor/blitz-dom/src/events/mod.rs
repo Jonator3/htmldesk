@@ -1,3 +1,4 @@
+mod activation;
 mod driver;
 mod ime;
 mod keyboard;
@@ -327,9 +328,8 @@ pub(crate) fn handle_dom_event(
                 timestamp,
             );
         }
-        DomEventData::KeyUp(_) => {
-            // Do nothing (no default action)
-        }
+        // htmldesk patch: Space presses a control on release
+        DomEventData::KeyUp(event) => activation::key_up(doc, target_node_id, event, timestamp),
         DomEventData::AppleStandardKeybinding(event) => {
             handle_key_or_input_event(
                 doc,

@@ -46,6 +46,10 @@ pub fn font_context(system_fonts: bool) -> FontContext {
         collection.set_generic_families(generic, sans.iter().copied());
     }
     collection.set_generic_families(GenericFamily::Monospace, mono.iter().copied());
+    // SVG text without a font asks for `serif`, which is empty without system fonts
+    if collection.generic_families(GenericFamily::Serif).next().is_none() {
+        collection.set_generic_families(GenericFamily::Serif, sans.iter().copied());
+    }
     FontContext {
         collection,
         source_cache: SourceCache::new_shared(),

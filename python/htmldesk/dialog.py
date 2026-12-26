@@ -246,8 +246,13 @@ class Dialog(Window):
         if event.key == "Escape":
             self._finish(None)
             self.close()
-        elif event.key == "Enter":
+        # A focused button or link is pressed by the engine
+        elif event.key == "Enter" and not self._focus_takes_enter():
             self._pressed(self._values[self._default], event)
+
+    def _focus_takes_enter(self):
+        focused = self.active_element
+        return focused is not None and focused.tag_name.lower() in ("button", "a", "summary")
 
     def _on_closed(self):
         # Closed with the window's close button (or by the app): the answer is None.

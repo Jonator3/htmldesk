@@ -34,8 +34,6 @@ notification.
 - Linux only; tested on Arch with KDE (Wayland). GNOME sound behaviour is unverified.
 - Blitz is a 0.3 beta: some HTML and CSS is missing, such as `<select>`, `<progress>`, `placeholder`, `:has()` and
   `filter` ([Supported HTML and CSS](html-css.md)).
-- `EventType.RESIZE` is accepted but never sent.
-- A running CSS `transition` or `@keyframes` animation redraws without a limit; `animate()` does not.
 - A CSS `background-image` that is an SVG is drawn once and not tiled.
 - `<iframe>` elements are parts of one page (shared CSS; not loaded from `inner_html`); frames have no default
   300x150 size.
@@ -45,5 +43,4 @@ notification.
 - The tray needs a desktop with a StatusNotifierItem tray (GNOME: an extension). Tried on KDE; other
   desktops are untested.
 - Notifications are tried on KDE and with `dunst`; other desktops are untested.
-- The Space key does not toggle a focused checkbox or press a focused button yet.
 - Alpha: the API can still change. htmldesk is licensed under GPL-3.0-or-later (see `LICENSE`).

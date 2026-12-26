@@ -28,7 +28,10 @@ window.add_event_listener([EventType.KEY_DOWN], callback)     # whole window (ev
 
 Events bubble from the target up through its ancestors, like in a browser; `e.stop_propagation()` and
 `e.stop_immediate_propagation()` work. `FOCUS` and `BLUR` do not bubble: listen on the element itself.
-Clicks on a disabled control never reach listeners.
+Clicks on a disabled control never reach listeners. `RESIZE` does not bubble.
+
+The keyboard works controls as in a browser and sends `CLICK`: Enter presses buttons, links and `<summary>`; Space,
+on release, presses buttons and `<summary>` and ticks checkboxes and radio buttons.
 
 ## Event types
 
@@ -38,7 +41,7 @@ Clicks on a disabled control never reach listeners.
 | Keyboard | `KEY_DOWN`, `KEY_UP` |
 | Forms | `INPUT`, `CHANGE`, `SUBMIT`, `FOCUS`, `BLUR` |
 | Drag and drop | `DRAG_ENTER`, `DRAG_OVER`, `DRAG_LEAVE`, `DROP` |
-| Page | `SCROLL`, `RESIZE` (accepted, but Blitz never sends it yet) |
+| Page | `SCROLL`, `RESIZE` (on an element: its size changed; on a window: the window's did) |
 | Window | `CLOSE_REQUESTED` (`e.prevent_default()` keeps it open) |
 | App (listen on a window, or module-level `htmldesk.add_event_listener`) | `THEME_CHANGED`, `SETTING_CHANGED`, `NAVIGATED`, `MARKDOWN_CHANGED`, `LINK_CLICKED` |
 
@@ -53,6 +56,7 @@ Clicks on a disabled control never reach listeners.
 | `delta_x`, `delta_y` | `WHEEL`: how far the wheel turned, in pixels (a wheel notch is a "line" of 20 pixels), positive = down / right like `deltaY` in a browser; also `client_x`, `client_y` and the modifier keys. A trackpad reports its own pixel amounts. `None` on other events |
 | `shift_key`, `ctrl_key`, `alt_key`, `meta_key` | modifier keys |
 | `value` | the control's text for `INPUT` / `CHANGE` |
+| `width`, `height` | `RESIZE`: the new size in pixels, border included |
 | `form_data` | for `SUBMIT`: dict of typed values: text `str`, checkbox `bool` (or its `value`), number/range `float`, repeated names `list`, file `pathlib.Path` |
 | `files`, `text`, `data_types` | drag and drop; `files` is a list of `pathlib.Path`, filled from `DROP` on |
 | `prevent_default()` | cancel the default action (for example keep a window open); `default_prevented` tells whether that happened |
@@ -71,7 +75,7 @@ element.dispatch_event(EventType.WHEEL, delta_y=40, shift_key=True)   # False if
 
 Runs the listeners of the element and its ancestors, like `dispatchEvent` in a browser. It does **no default
 action** (a checkbox does not toggle, a form is not submitted) and `event.is_trusted` is `False`. The keyword
-arguments are fields of `Event`: `client_x`, `client_y`, `button`, `delta_x`, `delta_y`, `key`, `code`, `value`,
+arguments are fields of `Event`: `client_x`, `client_y`, `button`, `delta_x`, `delta_y`, `width`, `height`, `key`, `code`, `value`,
 `repeat`, `shift_key`, `ctrl_key`, `alt_key`, `meta_key`, `form_data`, `files`, `text`, `data_types`. Window and
 app events (`CLOSE_REQUESTED`, `THEME_CHANGED`, ...) cannot be dispatched. To act like a user, see
 [Testing](testing.md).
