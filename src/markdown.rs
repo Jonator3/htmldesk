@@ -37,8 +37,10 @@ fn options(safe: bool) -> Options<'static> {
 }
 
 /// GitHub-flavoured markdown to an HTML fragment. `safe` escapes raw HTML (for text that users write).
-pub fn render(text: &str, safe: bool) -> String {
-    let options = options(safe);
+/// With `source_lines` every element says where it came from: `data-sourcepos="line:column-line:column"`.
+pub fn render(text: &str, safe: bool, source_lines: bool) -> String {
+    let mut options = options(safe);
+    options.render.sourcepos = source_lines;
     ADAPTER.with(|adapter| {
         let mut plugins = Plugins::default();
         plugins.render.codefence_syntax_highlighter = Some(adapter);
@@ -87,7 +89,7 @@ pub fn highlight_css() -> String {
 #[pyfunction]
 #[pyo3(signature = (text, safe=false))]
 pub fn markdown_to_html(text: &str, safe: bool) -> String {
-    render(text, safe)
+    render(text, safe, false)
 }
 
 /// The CSS that colours highlighted code (light and dark).

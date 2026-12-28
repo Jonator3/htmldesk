@@ -27,12 +27,13 @@ its own view.
 | `markdown` | source of an `<md>` element or `set_markdown()` content (`None` otherwise); assigning renders it, see [Markdown](markdown.md) |
 | `inner_html`, `outer_html` | HTML string; `inner_html` is parsed, `<iframe>` inside it is not loaded |
 | `value`, `checked` | form controls; setting changes what is shown |
-| `disabled` | disables a control (it no longer receives clicks) |
+| `disabled` | disables a control (it no longer receives clicks); `False` does not enable a control inside a `<fieldset disabled>` |
 | `get_attribute`, `set_attribute`, `has_attribute`, `remove_attribute` | any attribute |
 | `tag_name` | upper-case tag name |
 | `class_list` | `add`, `remove`, `toggle`, `replace`, `contains` |
 | `focus()`, `blur()`, `focused` | keyboard focus; `window.active_element` is the focused one |
 | `get_bounding_client_rect()` | position and size after layout |
+| `select_text(start, end=None)` | select a part of the text of an input or textarea and scroll it into view; positions count the characters of `value`, without `end` only the caret moves |
 | `scroll_top` | how far the content is scrolled (pixels); assign to scroll an `overflow: auto` element |
 | `bind_setting(key)` | keep an input and a [setting](themes-settings.md#settings) in sync |
 

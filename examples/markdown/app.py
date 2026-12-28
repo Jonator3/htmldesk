@@ -42,13 +42,13 @@ class Editor(Frame):
     def refresh(self):
         text = self["src"].value
         self.window.text_changed(text)
-        self["preview"].set_markdown(text, safe=htmldesk.settings["safe_html"])
+        self["preview"].set_markdown(text, safe=htmldesk.settings["safe_html"], source_lines=True)
         self["count"].inner_text = f"{len(text.splitlines())} lines, {len(text.split())} words"
 
     def show_text(self, text):
         """Put new text (loaded from disk) into the editor without writing it back."""
         self["src"].value = text
-        self["preview"].set_markdown(text, safe=htmldesk.settings["safe_html"])
+        self["preview"].set_markdown(text, safe=htmldesk.settings["safe_html"], source_lines=True)
         self["count"].inner_text = f"{len(text.splitlines())} lines, {len(text.split())} words"
 
     def set_mode(self, mode):
@@ -76,6 +76,62 @@ class Editor(Frame):
     @on(EventType.CLICK, "mode-preview")
     def show_preview(self, e):
         self.set_mode("preview")
+
+    # --- from the preview to the source ------------------------------------------------------
+    @on(EventType.CONTEXT_MENU, "preview")
+    def preview_menu(self, e):
+        self.close_menu(e)
+        self.clicked_line = self.source_line(e.target, e.client_y)
+        if self.clicked_line is None:
+            return
+        e.prevent_default()
+        self.show_menu(e.client_x, e.client_y)
+
+    def show_menu(self, x, y):
+        menu = self["preview-menu"]
+        menu.set_attribute("style", "left: 0; top: 0")
+        menu.class_list.remove("hidden")
+        size = menu.get_bounding_client_rect()   # measured away from the edges, where it would shrink
+        room = self.query_selector(".app").get_bounding_client_rect()
+        left = max(min(x, room.width - size.width), 0)
+        top = max(min(y, room.height - size.height), 0)
+        menu.set_attribute("style", f"left: {left}px; top: {top}px")
+
+    @on(EventType.CLICK, selector=".app")
+    def close_menu(self, e=None):
+        self["preview-menu"].class_list.add("hidden")
+
+    @on(EventType.SCROLL, "preview")
+    def preview_scrolled(self, e):
+        self.close_menu()   # it would point at another line
+
+    @on(EventType.CLICK, "go-to-source")
+    def go_to_source(self, e):
+        self.close_menu()
+        line = self.clicked_line
+        if self["panes"].class_list.contains("preview-only"):
+            self.set_mode("both")
+        lines = self["src"].value.split("\n")
+        start = sum(len(text) + 1 for text in lines[:line])
+        self["src"].focus()
+        self["src"].select_text(start, start + len(lines[line]))
+
+    @staticmethod
+    def source_line(element, y):
+        """The line (from 0) that a part of the preview came from: ``data-sourcepos`` is "line:column-line:column"."""
+        element = element.closest("[data-sourcepos]")
+        if element is None:
+            return None
+        first, last = (int(place.split(":")[0]) - 1 for place in element.get_attribute("data-sourcepos").split("-"))
+        code = element.closest("pre")
+        if code is None:
+            return first
+        text = code.query_selector("code") or code   # one element for all lines, so count the rows
+        box, rows = text.get_bounding_client_rect(), text.text_content.rstrip("\n").count("\n") + 1
+        if box.height <= 0:   # an empty block has no rows to choose from
+            return first
+        row = min(max(int((y - box.y) / box.height * rows), 0), rows - 1)
+        return min(first + row + (1 if last - first >= rows else 0), last)   # one more below a ``` line
 
     @on(EventType.CLICK, "settings")
     def open_settings(self, e):
@@ -327,6 +383,8 @@ class App(Window):
     def on_key(self, e):
         if e.alt_key and e.key == "ArrowLeft":
             self.go_back()
+        elif e.key == "Escape" and isinstance(self.views["main"], Editor):
+            self.views["main"].close_menu()
 
     # --- keeping the file and the editor in sync ---------------------------------------------
     def _stamp(self):

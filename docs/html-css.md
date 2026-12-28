@@ -22,7 +22,8 @@ only drops its own declaration or rule.
 
 | `<input type="...">` | |
 |---|---|
-| `text`, `password`, `email`, `search`, `number` | text fields. `number` takes any text: check it in Python |
+| `text`, `password`, `email`, `search` | text fields |
+| `number` | takes only digits, `.`, `+`, `-` and `e`; Up and Down change it by `step` within `min` and `max` (no spinner buttons) |
 | `checkbox`, `radio` | work, radio buttons of one `name` as a group |
 | `submit`, `reset`, `button`, `file` | work. `submit` and `reset` have a label of their own, `button` needs a `value` |
 | `range`, `color`, `date`, `time` | **not usable**: drawn as a small empty box |
@@ -38,9 +39,21 @@ only drops its own declaration or rule.
 | `<script>`, `on...=` attributes | [Python handlers](events.md). Dev mode warns about both |
 | `<q>` quotation marks, `<ol type>`, `<ol reversed>`, `<table border>`, `<bdo>`, `<ruby>` layout, MathML | write the marks, use CSS (`list-style-type`, `border`) |
 
-Attributes without effect: `placeholder`, `readonly` (the text can still be edited), `maxlength`, `required` and other
-form checks, `contenteditable`, `title` (no tooltip), `alt` (a missing picture leaves
-an empty space), `disabled` on a `<fieldset>` (disable each control).
+### Form attributes
+
+| Attribute | Effect |
+|---|---|
+| `readonly` | the user can select and copy, not change |
+| `maxlength` | typed and pasted text is cut at this many characters |
+| `disabled` | also on a `<fieldset>`, except for the controls in its first `<legend>` |
+| `placeholder` | shown pale while the field is empty. It has the text's colour: `::placeholder` cannot style it |
+| `required`, `min`, `max` | [checked before `SUBMIT`](events.md#form-rules) |
+| `alt` | the text of a picture that could not be loaded, on one line |
+
+`value` set from Python is not limited by `readonly`, `maxlength` or `type="number"`.
+
+Attributes without effect: `pattern`, `minlength`, `contenteditable`, `title` (no tooltip), and the format of
+`type="email"`.
 
 `autofocus` works, also after `navigate()`.
 
@@ -88,7 +101,7 @@ The bundled fonts have the weights regular and bold.
 | Works | Does not |
 |---|---|
 | tags, classes, ids, attributes, `>`, `+`, `~`, nesting with `&` | `:has()` |
-| `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:checked`, `:disabled`, `:link` | `:enabled`, `:required`, `:invalid`, `:read-only`, `:placeholder-shown`, `:default`, `:target`, `:lang()` |
+| `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:checked`, `:disabled`, `:enabled`, `:required`, `:optional`, `:read-only`, `:read-write`, `:placeholder-shown`, `:invalid` and `:user-invalid` (only after a rejected submit), `:link` | `:valid`, `:default`, `:target`, `:lang()` |
 | `:first-child`, `:last-child`, `:nth-child()`, `:nth-last-child()`, `:only-child`, `:last-of-type`, `:empty`, `:not()`, `:is()`, `:where()`, `:root` | `:nth-child(... of ...)` |
 | `::before`, `::after` with text and `attr()` | counters (`counter()` is empty), `::placeholder`, `::marker`, `::first-line`, `::first-letter`; `content: url()` |
 | variables (`var()`), `@property`, `!important`, `all` | |

@@ -283,7 +283,8 @@ impl selectors::Element for BlitzNode<'_> {
                 .intersects(ElementState::VISITED_OR_UNVISITED),
             NonTSPseudoClass::Checked => self.element_state().contains(ElementState::CHECKED),
             NonTSPseudoClass::Valid => false,
-            NonTSPseudoClass::Invalid => false,
+            // htmldesk patch
+            NonTSPseudoClass::Invalid => self.element_state().contains(ElementState::USER_INVALID),
             NonTSPseudoClass::Defined => false,
             NonTSPseudoClass::Disabled => self.element_state().contains(ElementState::DISABLED),
             NonTSPseudoClass::Enabled => self.element_state().contains(ElementState::ENABLED),
@@ -298,9 +299,12 @@ impl selectors::Element for BlitzNode<'_> {
             NonTSPseudoClass::Lang(_) => false,
             NonTSPseudoClass::CustomState(_) => false,
             NonTSPseudoClass::Link => self.element_state().contains(ElementState::UNVISITED),
-            NonTSPseudoClass::PlaceholderShown => false,
-            NonTSPseudoClass::ReadWrite => false,
-            NonTSPseudoClass::ReadOnly => false,
+            // htmldesk patch
+            NonTSPseudoClass::PlaceholderShown => self.element_state().contains(ElementState::PLACEHOLDER_SHOWN),
+            // htmldesk patch
+            NonTSPseudoClass::ReadWrite => self.element_state().contains(ElementState::READWRITE),
+            // htmldesk patch
+            NonTSPseudoClass::ReadOnly => !self.element_state().contains(ElementState::READWRITE),
             NonTSPseudoClass::MozTableBorderNonzero => false,
             NonTSPseudoClass::Target => false,
             NonTSPseudoClass::Visited => false,
@@ -316,7 +320,8 @@ impl selectors::Element for BlitzNode<'_> {
             NonTSPseudoClass::OutOfRange => false,
             NonTSPseudoClass::PopoverOpen => false,
             NonTSPseudoClass::Required => self.element_state().contains(ElementState::REQUIRED),
-            NonTSPseudoClass::UserInvalid => false,
+            // htmldesk patch
+            NonTSPseudoClass::UserInvalid => self.element_state().contains(ElementState::USER_INVALID),
             NonTSPseudoClass::UserValid => false,
             NonTSPseudoClass::MozMeterOptimum => false,
             NonTSPseudoClass::MozMeterSubOptimum => false,

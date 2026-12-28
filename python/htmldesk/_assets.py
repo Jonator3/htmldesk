@@ -38,7 +38,7 @@ button {
   padding: 5px 12px;
 }
 button:hover { background: var(--hover); }
-button:disabled { color: var(--muted); }
+button:disabled, input:disabled, textarea:disabled, select:disabled { color: var(--muted); }
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]),
 textarea, select {
   background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
@@ -48,7 +48,8 @@ input[type=submit], input[type=button], input[type=reset] {
   background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px;
 }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-input::placeholder, textarea::placeholder { color: var(--muted); }
+/* An outline, so that no border rule hides it */
+input:user-invalid, textarea:user-invalid, select:user-invalid { outline: 2px solid var(--danger); }
 /* Blitz paints checkboxes and radios in the element's `color` (it ignores accent-color), */
 /* and always on a white box, so use the accent colour: visible in light and dark. */
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); color: var(--accent); }

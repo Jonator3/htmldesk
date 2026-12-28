@@ -2391,7 +2391,9 @@ impl BaseDocument {
             };
             let node = &self.nodes[node_id];
             if let Some(el) = node.element_data() {
-                if el.has_attr(local_name!("disabled")) {
+                // htmldesk patch: a disabled `<fieldset>` disables its controls, not all it contains
+                let is_fieldset = el.name.local == local_name!("fieldset");
+                if node.is_disabled() && !is_fieldset {
                     return;
                 }
                 if el.is_focussable || el.attr_parsed::<i32>(local_name!("tabindex")).is_some() {
@@ -3378,7 +3380,8 @@ impl BaseDocument {
 
     /// Recompute the scroll offset of the text input at `node_id` (if any) so that its caret
     /// remains visible within the input's content box.
-    pub(crate) fn clamp_text_input_scroll(&mut self, node_id: NodeId) {
+    // htmldesk patch: public, for `Element.select_text`
+    pub fn clamp_text_input_scroll(&mut self, node_id: NodeId) {
         let Some(node) = self.nodes.get_mut(node_id) else {
             return;
         };

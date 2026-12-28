@@ -11,7 +11,7 @@ This file is generated from the dependency metadata of the Linux build (460 crat
 - **Noto Sans and Noto Sans Mono** (bundled fonts in `src/assets/fonts/`): SIL Open Font License 1.1, text below.
 - **Syntax definitions inside `syntect`** (from the Sublime Text packages, <https://github.com/sublimehq/Packages>): the permissive licence of that repository; the C#, Rust and YAML definitions are under the MIT licence. Texts below.
 - **Colour themes inside `syntect`** (InspiredGitHub, Solarized, and base16 from Spacegray): MIT licence, texts below.
-- **`vendor/blitz-dom` and `vendor/anyrender_vello`**: patched copies of crates of the Blitz project (MIT OR Apache-2.0), changes marked `htmldesk patch`. `vendor/blitz-dom/assets/default.css` and `moz-bullet-font.otf` come from the Mozilla/Servo code base (MPL-2.0).
+- **`vendor/blitz-dom`, `vendor/blitz-paint` and `vendor/anyrender_vello`**: patched copies of crates of the Blitz project (MIT OR Apache-2.0), changes marked `htmldesk patch`. `vendor/blitz-dom/assets/default.css` and `moz-bullet-font.otf` come from the Mozilla/Servo code base (MPL-2.0).
 - **`vendor/alsa-sys`**: patched copy of the crate `alsa-sys` (MIT), changes marked `htmldesk patch`. ALSA itself (`libasound`, LGPL-2.1-or-later) is not part of the package: the system's library is loaded when a sound is played.
 
 ### Noto Sans and Noto Sans Mono: SIL Open Font License 1.1

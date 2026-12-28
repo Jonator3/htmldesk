@@ -80,6 +80,8 @@ pub struct ElementData {
     ///   - The parley Layout for inline roots.
     ///   - The text editor for input/textarea elements
     pub special_data: SpecialElementData,
+    /// htmldesk patch: placeholder or alt text, laid out
+    pub fallback_text: Option<Box<crate::fallback_text::FallbackText>>,
 
     pub background_images: ThinVec<Option<ImageResourceData>>,
 
@@ -325,6 +327,7 @@ impl Clone for ElementData {
             is_focussable: self.is_focussable,
             style_attribute: self.style_attribute.clone(),
             special_data: self.special_data.clone(),
+            fallback_text: None,
             background_images: self.background_images.clone(),
             mask_images: self.mask_images.clone(),
             inline_layout_data: self.inline_layout_data.clone(),
@@ -444,6 +447,7 @@ impl ElementData {
             inline_layout_data: None,
             list_item_data: None,
             special_data: SpecialElementData::None,
+            fallback_text: None,
             template_contents: None,
             background_images: ThinVec::new(),
             mask_images: ThinVec::new(),

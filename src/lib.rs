@@ -21,6 +21,7 @@ mod shared;
 mod sound;
 mod templates;
 mod tray;
+mod validation;
 mod window;
 
 use pyo3::prelude::*;

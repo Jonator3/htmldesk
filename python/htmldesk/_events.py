@@ -37,6 +37,8 @@ class EventType(enum.Enum):
 
     # View
     SCROLL = "scroll"
+    # A form was not submitted: this field breaks a rule. ``e.reason`` is "required", "number", "min" or "max".
+    INVALID = "invalid"
     RESIZE = "resize"
 
     # Window. Listen on the window itself; ``e.prevent_default()`` keeps it open.

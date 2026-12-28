@@ -47,8 +47,12 @@ preview = window["preview"]
 preview.set_markdown(text)             # raw HTML allowed
 preview.set_markdown(text, safe=True)  # raw HTML escaped
 preview.markdown = text                # same as safe=False
+preview.set_markdown(text, source_lines=True)   # every element knows its place in the text
 print(preview.markdown)                # the source text, or None if the element is no markdown
 ```
+
+With `source_lines=True` the elements have the attribute `data-sourcepos="3:1-5:20"`: from line 3, column 1 to line 5,
+column 20, both counted from 1. Raw HTML in the text has none. `examples/markdown` uses it for *Go to source*.
 
 `inner_html` assigned at runtime is not scanned for `<md>`: use `set_markdown` there.
 

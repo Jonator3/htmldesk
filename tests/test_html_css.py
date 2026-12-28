@@ -84,9 +84,16 @@ WORKS = {
     "list counters": css("ul{list-style-type:upper-roman}", "ul{list-style-type:decimal}", "<ul><li>a</ul>"),
     "dialog open": element("<dialog open>x</dialog>"),
     "details open": (("", "<details open><summary>a</summary><p>b</p></details>"), ("", "<details><summary>a</summary><p>b</p></details>")),
+    "required": css("input:required{background:red !important}", "", "<input required>"),
+    "read-write": css("input:read-write{background:red !important}", "", "<input>"),
+    "placeholder-shown": css("input:placeholder-shown{background:red !important}", "", "<input placeholder=x>"),
+    "placeholder": (("", "<input placeholder=x>"), ("", FIELD)),
+    "alt": (("", "<img src=none.png alt=x>"), ("", "<img src=none.png>")),
+    "read-only": css("input:read-only{background:red !important}", "", "<input readonly>"),
 }
 
 MISSING = {
+    "::placeholder": css("input::placeholder{color:red}", "", "<input placeholder=xxxx>"),
     # layout
     "columns of text": css("#w{columns:2}", "", '<div id="w">' + "word " * 40 + "</div>"),
     "subgrid": css("#t{grid-template-columns:subgrid}", GRID + "#t{grid-column:span 2;display:grid}"),
@@ -111,8 +118,6 @@ MISSING = {
     "marker": css("li::marker{color:red}", "", "<ul><li>a</ul>"),
     "first-letter": css("#t::first-letter{color:red}"),
     "first-line": css("#t::first-line{color:red}"),
-    "required": css("input:required{background:red}", "", "<input required>"),
-    "read-only": css("input:read-only{background:red}", "", "<input readonly>"),
     # elements and attributes
     "select": element("<select><option>one</select>"),
     "progress": element("<progress value=.5></progress>"),
@@ -120,7 +125,6 @@ MISSING = {
     "video": element("<video width=60 height=30></video>"),
     "canvas": element("<canvas width=60 height=30></canvas>"),
     "caption": (("", "<table><caption>c</caption><tr><td>a</table>"), ("", "<table><tr><td>a</table>")),
-    "placeholder": (("", "<input placeholder=x>"), ("", FIELD)),
 }
 
 
@@ -147,13 +151,6 @@ class HtmlCssTest(AppTestCase):
         for name, pair in MISSING.items():
             with self.subTest(name):
                 self.assertFalse(self.changes(pair), f"{name} has an effect now: update docs/html-css.md")
-
-    def test_field_attributes_without_effect(self):
-        win = Window(html="<input id=a readonly><input id=b maxlength=2><input id=c type=number>")
-        for name in "abc":
-            self.click(win[name])
-            self.type("xyz")
-            self.assertEqual(win[name].value, "xyz")
 
     def test_transition_and_keyframes(self):
         win = Window(html="""<style>@keyframes k{from{margin-left:0}to{margin-left:100px}}

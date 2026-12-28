@@ -67,6 +67,13 @@ impl BaseDocument {
         }
     }
 
+    /// htmldesk patch: the controls that belong to a form, in document order.
+    pub fn form_controls(&self, form_id: NodeId) -> Vec<NodeId> {
+        TreeTraverser::new_with_root(self, self.root_element().id)
+            .filter(|id| self.controls_to_form.get(id) == Some(&form_id))
+            .collect()
+    }
+
     pub(crate) fn queue_submit_form(
         &mut self,
         form_id: NodeId,
@@ -354,7 +361,8 @@ fn construct_entry_list(doc: &BaseDocument, form_id: NodeId, submitter_id: NodeI
         //   field is an input element whose type attribute is in the Radio Button state and whose checkedness is false,
         //  then continue.
         if datalist_ancestor(doc, node.id)
-            || element.attr(local_name!("disabled")).is_some()
+            // htmldesk patch: also by a `<fieldset disabled>`
+            || node.is_disabled()
             || element.is_reset_button()
             || (element.name.local == local_name!("button") && node.id != submitter_id)
             || element.name.local == local_name!("input")
