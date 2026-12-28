@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0](https://github.com/Jonator3/htmldesk/compare/v0.5.3...v0.6.0) (2026-12-28)
+
+
+### Features
+
+* `set_markdown(source_lines=True)`, `Element.select_text()` and "Go to source" in the markdown example ([a00583b](https://github.com/Jonator3/htmldesk/commit/a00583b9a0f61946fd2e7f19b8cb3c2bb2b70f4f))
+* **forms:** `required`, `min` and `max` now block SUBMIT and send the new INVALID event (`novalidate` switches this off) ([a00583b](https://github.com/Jonator3/htmldesk/commit/a00583b9a0f61946fd2e7f19b8cb3c2bb2b70f4f))
+* **forms:** readonly, maxlength, number fields and disabled fieldsets ([#18](https://github.com/Jonator3/htmldesk/issues/18)) ([a00583b](https://github.com/Jonator3/htmldesk/commit/a00583b9a0f61946fd2e7f19b8cb3c2bb2b70f4f))
+* show `placeholder` and the `alt` text of missing pictures ([a00583b](https://github.com/Jonator3/htmldesk/commit/a00583b9a0f61946fd2e7f19b8cb3c2bb2b70f4f))
+
 ## [0.5.3](https://github.com/Jonator3/htmldesk/compare/v0.5.2...v0.5.3) (2026-12-28)
 
 
