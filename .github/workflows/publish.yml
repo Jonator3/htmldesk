@@ -64,10 +64,16 @@ jobs:
           if-no-files-found: error
 
   wheel:
-    name: Wheel (x86_64)
+    name: Wheel (${{ matrix.arch }})
     needs: sdist
-    runs-on: ubuntu-24.04
-    container: quay.io/pypa/manylinux_2_28_x86_64
+    # Built on the matching processor: cross compiling and emulation are both slower to get right.
+    strategy:
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    container: quay.io/pypa/manylinux_2_28_${{ matrix.arch }}
     timeout-minutes: 90
     defaults:
       run:
@@ -88,14 +94,19 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: dist-wheel-x86_64
+          name: dist-wheel-${{ matrix.arch }}
           path: dist/*.whl
           if-no-files-found: error
 
   check:
-    name: Check the packages
+    name: Check the packages (${{ matrix.arch }})
     needs: [sdist, wheel]
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
       - uses: actions/setup-python@v7
@@ -116,16 +127,20 @@ jobs:
       # A bundled library would need its own licence text, and a bundled ALSA does not find the user's sound setup.
       - name: No bundled libraries
         run: |
-          if unzip -l dist/*.whl | grep -F 'htmldesk.libs/'; then
-            echo "::error::The wheel bundles system libraries"
-            exit 1
-          fi
+          # One by one: unzip reads a second file name as a member of the first archive.
+          for wheel in dist/*.whl; do
+            if unzip -l "$wheel" | grep -F 'htmldesk.libs/'; then
+              echo "::error::$wheel bundles system libraries"
+              exit 1
+            fi
+          done
 
       - name: The wheel opens a window
         env:
           HTMLDESK_HEADLESS: "1"
         run: |
-          pip install dist/*.whl
+          # Picks the wheel for this processor, and fails if there is none
+          pip install --no-index --only-binary=:all: --find-links dist htmldesk
           python - <<'EOF'
           import htmldesk
 
