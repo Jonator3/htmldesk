@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.3](https://github.com/Jonator3/htmldesk/compare/v0.5.2...v0.5.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* clicks and the wheel no longer reach clipped scroll content ([#15](https://github.com/Jonator3/htmldesk/issues/15)) ([52ca12d](https://github.com/Jonator3/htmldesk/commit/52ca12d8ac265d03d329631351a713d523fe3d22))
+* get_bounding_client_rect() of a scrolled element no longer moves with its own scroll offset ([52ca12d](https://github.com/Jonator3/htmldesk/commit/52ca12d8ac265d03d329631351a713d523fe3d22))
+* setting inner_text or text_content to "" no longer keeps the old text or crashes ([52ca12d](https://github.com/Jonator3/htmldesk/commit/52ca12d8ac265d03d329631351a713d523fe3d22))
+
 ## [0.5.2](https://github.com/Jonator3/htmldesk/compare/v0.5.1...v0.5.2) (2026-12-26)
 
 
