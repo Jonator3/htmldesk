@@ -1,6 +1,6 @@
 # Roadmap and known limits
 
-Status as of 2026-12-23.
+Status as of 2026-12-28.
 
 ## Implemented
 
@@ -31,7 +31,7 @@ notification.
 ## Known limits
 
 - Linux only; tested on Arch with KDE (Wayland). GNOME sound behaviour is unverified.
-- Blitz is a 0.3 beta: some HTML and CSS is missing, such as `<select>`, `<progress>`, `placeholder`, `:has()` and
+- Blitz is a 0.3 beta: some HTML and CSS is missing, such as `<select>`, `<progress>`, `:has()` and
   `filter` ([Supported HTML and CSS](html-css.md)).
 - A CSS `background-image` that is an SVG is drawn once and not tiled.
 - `<iframe>` elements are parts of one page (shared CSS; not loaded from `inner_html`); frames have no default

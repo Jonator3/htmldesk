@@ -3,11 +3,15 @@
 use std::rc::Rc;
 use std::task::Context as TaskContext;
 
-use blitz_dom::{DocGuard, DocGuardMut, Document, EventDriver, EventHandler};
+use blitz_dom::{
+    DocGuard, DocGuardMut, Document, EventDriver, EventHandler, ScrollBehavior,
+    ScrollLogicalPosition,
+};
 use blitz_traits::events::{DomEvent, DomEventData, DomEventKind, EventState, UiEvent};
 use blitz_traits::node_id::NodeId;
 use pyo3::prelude::*;
 
+use crate::validation;
 use crate::pyapi;
 use crate::shared::Shared;
 
@@ -64,10 +68,38 @@ impl PyEventHandler {
     fn in_disabled_control(&self, chain: &[NodeId]) -> bool {
         let doc = self.shared.doc.borrow();
         chain.iter().any(|&id| {
-            doc.get_node(id)
-                .and_then(|n| n.element_data())
-                .is_some_and(|e| e.can_be_disabled() && e.has_attr(blitz_dom::local_name!("disabled")))
+            doc.get_node(id).is_some_and(|n| {
+                n.element_data().is_some_and(|e| e.can_be_disabled()) && n.is_disabled()
+            })
         })
+    }
+
+    /// Check the form's rules. A form that breaks one is not submitted: the first such field
+    /// gets the focus and every one of them an `INVALID` event.
+    fn rejects(&self, form: NodeId, submitter: Option<NodeId>) -> bool {
+        let failures = validation::check(&mut self.shared.doc.borrow_mut(), form, submitter);
+        let Some(first) = failures.first().map(|f| f.node) else {
+            return false;
+        };
+        {
+            let mut doc = self.shared.doc.borrow_mut();
+            doc.set_focus_to(first);
+            doc.scroll_into_view(
+                first,
+                ScrollBehavior::Instant,
+                ScrollLogicalPosition::Nearest,
+                ScrollLogicalPosition::Nearest,
+            );
+            doc.shell_provider.request_redraw();
+        }
+        self.shared.handler_running(true);
+        Python::attach(|py| {
+            for failure in failures {
+                pyapi::dispatch_invalid(py, &self.shared, failure);
+            }
+        });
+        self.shared.handler_running(false);
+        true
     }
 }
 
@@ -93,6 +125,15 @@ impl EventHandler for PyEventHandler {
                 event.target = self.shared.doc.borrow().root_element().id;
                 chain = vec![event.target];
                 kind_id = DomEventKind::Resize.discriminant();
+            }
+            DomEventData::Submit(ref submit) => {
+                if self.rejects(event.target, submit.submitter) {
+                    event_state.prevent_default();
+                    return;
+                }
+            }
+            DomEventData::Input(_) | DomEventData::Change(_) => {
+                validation::clear(&mut self.shared.doc.borrow_mut(), event.target);
             }
             _ => {}
         }

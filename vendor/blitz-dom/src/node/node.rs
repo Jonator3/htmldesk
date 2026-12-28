@@ -631,6 +631,8 @@ impl Node {
             .downcast_element()
             .map(|el| el.is_focussable)
             .unwrap_or(false)
+            // htmldesk patch: a disabled control cannot be reached with Tab
+            && !self.element_data().is_some_and(|el| el.can_be_disabled() && self.is_disabled())
     }
 
     pub fn set_restyle_hint(&mut self, hint: RestyleHint) {

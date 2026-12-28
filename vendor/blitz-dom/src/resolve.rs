@@ -102,6 +102,9 @@ impl BaseDocument {
         // accumulated since the last resolve as a single device rebuild.
         self.flush_pending_device_changes();
 
+        // htmldesk patch: `:disabled`, `:read-write` and `:placeholder-shown` follow the tree
+        self.refresh_control_states();
+
         // we need to resolve stylist first since it will need to drive our layout bits
         self.resolve_stylist(current_time_for_animations);
         timer.record_time("style");
@@ -131,8 +134,13 @@ impl BaseDocument {
         self.flush_pending_style_images();
         timer.record_time("pconstruct");
 
+        // htmldesk patch: the size of a missing picture comes from its alt text
+        self.refresh_fallback_texts();
+
         // Next we resolve layout with the data resolved by stlist
         self.resolve_layout();
+        // htmldesk patch: the placeholder of a textarea wraps at the width layout gave it
+        self.refresh_fallback_texts();
         self.clamp_viewport_scroll();
         self.clamp_scroll_animation();
         self.queue_scrollend_events();

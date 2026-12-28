@@ -275,6 +275,8 @@ impl LayoutPassState<'_> {
         block_ctx: Option<&mut BlockContext<'_>>,
     ) -> taffy::tree::LayoutOutput {
         let orthogonal_percent_basis = self.orthogonal_percent_basis_of(dom_node_id(node_id));
+        // htmldesk patch: needed for the size of an alt text, while the node is borrowed
+        let scale = self.viewport.scale();
         let node = &mut self.nodes[dom_node_id(node_id)];
 
         let font_styles = node.primary_styles().map(|style| {
@@ -540,6 +542,22 @@ impl LayoutPassState<'_> {
                         } else {
                             (intrinsic_sizes, default_object_size)
                         };
+
+                    // htmldesk patch: a picture that is missing is as big as its alt text
+                    let (intrinsic_sizes, default_object_size) = match &element_data.fallback_text {
+                        Some(fallback) if element_data.name.local == local_name!("img") => {
+                            let size = fallback.editor.try_layout().map_or((0.0, 0.0), |l| {
+                                (l.width() / scale, l.height() / scale)
+                            });
+                            let sizes = IntrinsicSizes {
+                                width: Some(size.0),
+                                height: Some(size.1),
+                                ratio: None,
+                            };
+                            (sizes, default_object_size)
+                        }
+                        _ => (intrinsic_sizes, default_object_size),
+                    };
 
                     let replaced_context = ReplacedContext {
                         intrinsic_sizes,

@@ -1,3 +1,4 @@
+use crate::input_rules::{InputRules, NumberRange};
 use crate::{BaseDocument, node::GeneratedTextInputEvent, util::ACTION_MOD};
 use blitz_traits::node_id::NodeId;
 use blitz_traits::{
@@ -82,6 +83,17 @@ pub(crate) fn handle_key_or_input_event(
             return;
         };
 
+        // htmldesk patch: Up and Down change a number field by its `step`
+        let rules = InputRules::of(element_data);
+        if let (Some(range), KeyboardOrTextInputEvent::KeyDown(key)) = (rules.number, &event)
+            && matches!(key.key, Key::Named(NamedKey::ArrowUp | NamedKey::ArrowDown))
+        {
+            if !rules.readonly {
+                step_number(doc, node_id, range, key.key == Key::Named(NamedKey::ArrowUp), timestamp);
+            }
+            return;
+        }
+
         if let Some(input_data) = element_data.text_input_data_mut() {
             let previous_selection = input_data.selection_endpoints();
             let generated_event = match event {
@@ -129,10 +141,11 @@ pub(crate) fn handle_before_input_event(
     let Some(node) = doc.nodes.get_mut(target) else {
         return;
     };
-    let Some(input_data) = node
-        .element_data_mut()
-        .and_then(|el| el.text_input_data_mut())
-    else {
+    let Some(element) = node.element_data_mut() else {
+        return;
+    };
+    let rules = InputRules::of(element);
+    let Some(input_data) = element.text_input_data_mut() else {
         return;
     };
 
@@ -143,12 +156,25 @@ pub(crate) fn handle_before_input_event(
         let _ = doc.shell_provider.set_clipboard_text(text.to_owned());
     }
     if !default_prevented {
-        let previous = input_data.selection_endpoints();
-        let input = input_data.apply_before_input_event(
-            &mut doc.font_ctx.lock().unwrap(),
-            &mut doc.layout_ctx,
+        // htmldesk patch: `readonly`, `maxlength` and number fields
+        input_data
+            .editor
+            .driver(&mut doc.font_ctx.lock().unwrap(), &mut doc.layout_ctx)
+            .clear_compose();
+        let chars = |text: &str| text.chars().count();
+        let allowed = rules.restrict(
             event,
+            chars(input_data.editor.raw_text()),
+            input_data.editor.selected_text().map_or(0, chars),
         );
+        let previous = input_data.selection_endpoints();
+        let input = allowed.and_then(|event| {
+            input_data.apply_before_input_event(
+                &mut doc.font_ctx.lock().unwrap(),
+                &mut doc.layout_ctx,
+                &event,
+            )
+        });
         let selection_changed = input_data.selection_endpoints() != previous;
         if let Some(input) = input {
             doc.apply_generated_text_input_event(target, input, timestamp);
@@ -268,6 +294,28 @@ impl BaseDocument {
 }
 
 /// https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#field-that-blocks-implicit-submission
+/// htmldesk patch
+fn step_number(
+    doc: &mut BaseDocument,
+    node_id: NodeId,
+    range: NumberRange,
+    up: bool,
+    timestamp: Timestamp,
+) {
+    let Some(input_data) = doc.nodes[node_id]
+        .element_data_mut()
+        .and_then(|el| el.text_input_data_mut())
+    else {
+        return;
+    };
+    let next = range.stepped(input_data.editor.raw_text(), up);
+    if next == input_data.editor.raw_text() {
+        return;
+    }
+    input_data.set_text(&mut doc.font_ctx.lock().unwrap(), &mut doc.layout_ctx, &next);
+    doc.apply_generated_text_input_event(node_id, GeneratedTextInputEvent::Input, timestamp);
+}
+
 fn implicit_form_submission(doc: &mut BaseDocument, text_target: NodeId, timestamp: Timestamp) {
     let Some(form_owner_id) = doc.controls_to_form.get(&text_target).copied() else {
         return;

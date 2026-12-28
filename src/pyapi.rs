@@ -14,6 +14,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyString};
 use style_dom::ElementState;
 
+use crate::validation::Failure;
 use crate::aio;
 use crate::shared::{Listener, Shared};
 
@@ -23,6 +24,9 @@ pub const CLOSE_REQUESTED_KIND: u8 = 250;
 
 /// Listener kind for the app-wide events (theme and setting changes), which the page never fires.
 const APP_EVENT_KIND: u8 = 251;
+
+/// Listener kind for `INVALID`, which form validation sends and Blitz does not know.
+const INVALID_KIND: u8 = 252;
 
 /// Name of the Python package that defines the `EventType` enum.
 const PACKAGE: &str = "htmldesk";
@@ -172,13 +176,14 @@ impl PyElement {
 
     #[setter(markdown)]
     fn set_markdown_property(&self, text: &str) -> PyResult<()> {
-        self.write_markdown(text, false)
+        self.write_markdown(text, false, false)
     }
 
-    /// `set_markdown(text, safe=False)`: show markdown. `safe=True` shows raw HTML in the text as plain text.
-    #[pyo3(name = "set_markdown", signature = (text, safe=false))]
-    fn write_markdown(&self, text: &str, safe: bool) -> PyResult<()> {
-        let html = crate::markdown::render(text, safe);
+    /// `set_markdown(text, safe=False, source_lines=False)`: show markdown. `safe=True` shows raw HTML in the text as
+    /// plain text. `source_lines=True` gives every element the attribute `data-sourcepos`, its place in the text.
+    #[pyo3(name = "set_markdown", signature = (text, safe=false, source_lines=false))]
+    fn write_markdown(&self, text: &str, safe: bool, source_lines: bool) -> PyResult<()> {
+        let html = crate::markdown::render(text, safe, source_lines);
         self.set_attribute("data-htmldesk-md", text)?;
         let class = self.get_attribute("class")?.unwrap_or_default();
         if !class.split_whitespace().any(|c| c == "markdown-body") {
@@ -458,6 +463,44 @@ impl PyElement {
             doc.set_focus_to(self.node);
             doc.shell_provider.request_redraw();
         })
+    }
+
+    /// `select_text(start, end=None)`: select a part of the text of an input or textarea and scroll it
+    /// into view. Positions count the characters of `value`; without `end` only the caret moves there.
+    #[pyo3(signature = (start, end=None))]
+    fn select_text(&self, start: usize, end: Option<usize>) -> PyResult<()> {
+        let found = self.write(|doc| {
+            doc.resolve_at_frame_time(); // a new value has no layout yet
+            let Some(text) = doc
+                .get_node(self.node)
+                .and_then(|n| n.element_data())
+                .and_then(|e| e.text_input_data())
+                .map(|input| input.editor.raw_text().to_string())
+            else {
+                return false;
+            };
+            let byte = |position: usize| {
+                text.char_indices()
+                    .nth(position)
+                    .map_or(text.len(), |(byte, _)| byte)
+            };
+            let start = byte(start);
+            let end = end.map_or(start, byte).max(start);
+            doc.with_text_input(self.node, |mut driver| {
+                driver.refresh_layout();
+                driver.select_byte_range(start, end);
+            });
+            doc.clamp_text_input_scroll(self.node);
+            doc.shell_provider.request_redraw();
+            true
+        })?;
+        if !found {
+            return Err(PyValueError::new_err(format!(
+                "select_text() needs a text field with a layout, not {}",
+                self.__repr__()
+            )));
+        }
+        Ok(())
     }
 
     /// Take the keyboard focus away if this element has it.
@@ -994,6 +1037,8 @@ fn parse_event_types(py: Python<'_>, types: &Bound<'_, PyAny>) -> PyResult<Vec<(
         let name: String = member.getattr("value")?.extract()?;
         let kind_id = if name == "close-requested" {
             CLOSE_REQUESTED_KIND
+        } else if name == "invalid" {
+            INVALID_KIND
         } else if name == "theme-changed" || name == "setting-changed" || name == "navigated" || name == "markdown-changed" || name == "link-clicked" {
             // App-wide events: windows keep these listeners in Python; on an element they are
             // accepted but never fire.
@@ -1120,6 +1165,9 @@ pub struct PyEvent {
     width: Option<f64>,
     #[pyo3(get)]
     height: Option<f64>,
+    /// `INVALID` events: "required", "number", "min" or "max".
+    #[pyo3(get)]
+    reason: Option<String>,
     #[pyo3(get)]
     key: Option<String>,
     #[pyo3(get)]
@@ -1195,6 +1243,7 @@ struct EventData {
     delta_y: Option<f64>,
     width: Option<f64>,
     height: Option<f64>,
+    reason: Option<String>,
     key: Option<String>,
     code: Option<String>,
     value: Option<String>,
@@ -1228,6 +1277,7 @@ impl EventData {
                 "delta_y" => data.delta_y = value.extract()?,
                 "width" => data.width = value.extract()?,
                 "height" => data.height = value.extract()?,
+                "reason" => data.reason = value.extract()?,
                 "key" => data.key = value.extract()?,
                 "code" => data.code = value.extract()?,
                 "value" => data.value = value.extract()?,
@@ -1323,6 +1373,7 @@ fn fire(
                     delta_y: data.delta_y,
                     width: data.width,
                     height: data.height,
+                    reason: data.reason.clone(),
                     key: data.key.clone(),
                     code: data.code.clone(),
                     value: data.value.clone(),
@@ -1447,6 +1498,16 @@ pub fn dispatch(
     if stopped {
         state.stop_propagation();
     }
+}
+
+/// A form was not submitted because of this field. Like `FOCUS`, the event does not bubble.
+pub fn dispatch_invalid(py: Python<'_>, shared: &Rc<Shared>, failure: Failure) {
+    let data = EventData {
+        reason: Some(failure.reason.to_string()),
+        value: Some(failure.value),
+        ..EventData::default()
+    };
+    fire(py, shared, &[failure.node], failure.node, INVALID_KIND, data);
 }
 
 /// The window is being closed by the user. Returns whether a listener kept it open with

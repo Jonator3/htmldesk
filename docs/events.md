@@ -39,7 +39,7 @@ on release, presses buttons and `<summary>` and ticks checkboxes and radio butto
 |---|---|
 | Mouse | `CLICK`, `DOUBLE_CLICK`, `CONTEXT_MENU`, `MOUSE_DOWN`, `MOUSE_UP`, `MOUSE_MOVE`, `MOUSE_ENTER`, `MOUSE_LEAVE`, `WHEEL` |
 | Keyboard | `KEY_DOWN`, `KEY_UP` |
-| Forms | `INPUT`, `CHANGE`, `SUBMIT`, `FOCUS`, `BLUR` |
+| Forms | `INPUT`, `CHANGE`, `SUBMIT`, `INVALID`, `FOCUS`, `BLUR` |
 | Drag and drop | `DRAG_ENTER`, `DRAG_OVER`, `DRAG_LEAVE`, `DROP` |
 | Page | `SCROLL`, `RESIZE` (on an element: its size changed; on a window: the window's did) |
 | Window | `CLOSE_REQUESTED` (`e.prevent_default()` keeps it open) |
@@ -55,7 +55,8 @@ on release, presses buttons and `<summary>` and ticks checkboxes and radio butto
 | `button`, `client_x`, `client_y` | mouse events |
 | `delta_x`, `delta_y` | `WHEEL`: how far the wheel turned, in pixels (a wheel notch is a "line" of 20 pixels), positive = down / right like `deltaY` in a browser; also `client_x`, `client_y` and the modifier keys. A trackpad reports its own pixel amounts. `None` on other events |
 | `shift_key`, `ctrl_key`, `alt_key`, `meta_key` | modifier keys |
-| `value` | the control's text for `INPUT` / `CHANGE` |
+| `value` | the control's text for `INPUT` / `CHANGE` / `INVALID` |
+| `reason` | `INVALID`: `"required"`, `"number"`, `"min"` or `"max"` |
 | `width`, `height` | `RESIZE`: the new size in pixels, border included |
 | `form_data` | for `SUBMIT`: dict of typed values: text `str`, checkbox `bool` (or its `value`), number/range `float`, repeated names `list`, file `pathlib.Path` |
 | `files`, `text`, `data_types` | drag and drop; `files` is a list of `pathlib.Path`, filled from `DROP` on |
@@ -65,6 +66,17 @@ A `DROP` listener on an element (or an ancestor) makes it accept drops. Submitti
 
 App events have an `AppEvent` object: `THEME_CHANGED` has `theme`; `SETTING_CHANGED` has `key`, `value`;
 `NAVIGATED` is described in [Nested views](frames.md#the-navigated-event). `MARKDOWN_CHANGED` is described in [Markdown](markdown.md#task-lists), `LINK_CLICKED` in [Markdown](markdown.md#links-between-documents).
+
+## Form rules
+
+Before `SUBMIT`, htmldesk checks `required` and, for number fields, the format, `min` and `max`. If a field fails:
+
+- `SUBMIT` is not sent.
+- Each failing field gets `INVALID` (it does not bubble), a radio group only once.
+- The first one gets the focus. The fields match `:invalid` until the user changes them.
+
+`<form novalidate>` or `<button formnovalidate>` skips the check. Disabled and `readonly` fields are not checked.
+`dispatch_event(EventType.SUBMIT)` checks nothing.
 
 ## Synthetic events
 

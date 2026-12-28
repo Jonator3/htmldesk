@@ -16,6 +16,8 @@
   .panes.source-only #preview-pane, .panes.preview-only #source-pane { display: none; }
   #src { flex: 1; width: 100%; box-sizing: border-box; font-family: "Noto Sans Mono", monospace; font-size: var(--editor-font-size, 13px); resize: none; }
   #preview { font-size: var(--editor-font-size, 13px); flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; overflow: auto; }
+  #preview-menu { position: absolute; z-index: 10; white-space: nowrap; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  #preview-menu.hidden { display: none; }
 </style>
 <div class="app">
   <div class="bar">
@@ -41,3 +43,4 @@
     </div>
   </div>
 </div>
+<div id="preview-menu" class="hidden"><button id="go-to-source">Go to source</button></div>

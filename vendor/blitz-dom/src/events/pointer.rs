@@ -321,6 +321,8 @@ pub(crate) fn handle_pointermove(
         return changed;
     }
 
+    // htmldesk patch: also by a `<fieldset disabled>`
+    let disabled = doc.nodes[target].is_disabled();
     let node = &mut doc.nodes[target];
     let Some(el) = node.data.downcast_element_mut() else {
         // Handle text selection extension for non-element nodes
@@ -333,7 +335,6 @@ pub(crate) fn handle_pointermove(
         return changed;
     };
 
-    let disabled = el.attr(local_name!("disabled")).is_some();
     if disabled {
         return changed;
     }
@@ -478,7 +479,10 @@ pub(crate) fn handle_pointerdown(
     let click_target = {
         let node = &doc.nodes[actual_target];
         match node.data.downcast_element() {
-            Some(el) if el.has_attr(local_name!("disabled")) => ClickTarget::Disabled,
+            // htmldesk patch: also by a `<fieldset disabled>`
+            Some(el) if el.name.local != local_name!("fieldset") && node.is_disabled() => {
+                ClickTarget::Disabled
+            }
             Some(el) => {
                 if let SpecialElementData::TextInput(ref text_input_data) = el.special_data {
                     let content_box_offset = taffy::Point {
@@ -644,6 +648,8 @@ pub(crate) fn handle_click(
     let mut maybe_node_id = Some(target);
     'matched: {
         while let Some(node_id) = maybe_node_id {
+            // htmldesk patch: also by a `<fieldset disabled>`
+            let disabled = doc.nodes[node_id].is_disabled();
             let maybe_element = {
                 let node = &mut doc.nodes[node_id];
                 node.data.downcast_element_mut()
@@ -654,8 +660,7 @@ pub(crate) fn handle_click(
                 continue;
             };
 
-            let disabled = el.attr(local_name!("disabled")).is_some();
-            if disabled {
+            if disabled && el.name.local != local_name!("fieldset") {
                 break 'matched;
             }
 
@@ -760,9 +765,8 @@ pub(crate) fn handle_click(
                     {
                         // Apply default click event action for target node
                         let target_node = doc.get_node_mut(target_node_id).unwrap();
-                        let disabled = target_node
-                            .element_data()
-                            .is_some_and(|el| el.has_attr(local_name!("disabled")));
+                        // htmldesk patch: also by a `<fieldset disabled>`
+                        let disabled = target_node.is_disabled();
                         let syn_event = target_node.synthetic_click_event_data(event.mods);
                         handle_click(doc, target_node_id, &syn_event, timestamp);
                         if !disabled {
