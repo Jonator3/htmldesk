@@ -22,7 +22,7 @@ folder. Linux only for now.
 pip install htmldesk
 ```
 
-You need Linux (Wayland or X11) and Python 3.10 or newer. The ready-made package is for x86-64; on other machines `pip`
+You need Linux (Wayland or X11) and Python 3.10 or newer. The ready-made package is for x86-64 and 64-bit ARM; on other machines `pip`
 builds from source, which needs Rust. Details, optional system parts and troubleshooting:
 [docs/installation.md](https://github.com/Jonator3/htmldesk/blob/main/docs/installation.md).
 

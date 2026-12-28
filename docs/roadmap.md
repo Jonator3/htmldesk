@@ -23,7 +23,6 @@ No further feature phases are planned yet. Ideas and open work:
 
 - Dev tools: hot reload of views and CSS, an element inspector
 - Native file dialogs, menus in windows
-- Ready-made packages for ARM (`aarch64`)
 - Later: Windows and macOS
 
 Not available today: markdown emoji, math and mermaid, pause/resume of animations, raising an open window from a
