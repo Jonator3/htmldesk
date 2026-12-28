@@ -17,7 +17,7 @@ python -c "import htmldesk; print(htmldesk.__doc__.splitlines()[0])"
 |---|---|
 | OS | Linux with Wayland or X11. Tested on Arch Linux with KDE. Windows and macOS are not supported yet |
 | Python | 3.10 or newer |
-| Ready-made package | x86-64 with glibc 2.28 or newer (Debian 10, Ubuntu 20.04, Fedora 29 and later). Elsewhere, such as on ARM, `pip` [builds from source](#from-source) and needs Rust |
+| Ready-made package | x86-64 or 64-bit ARM (`aarch64`) with glibc 2.28 or newer (Debian 10, Ubuntu 20.04, Fedora 29 and later). Elsewhere, such as on 32-bit ARM, `pip` [builds from source](#from-source) and needs Rust |
 | System libraries | the Wayland or X11 client libraries and xkbcommon; every desktop has them |
 | Sound (optional) | ALSA (`alsa-lib`, `libasound2`) and a sound device |
 | Notifications (optional) | a notification server, which desktops have, and a D-Bus session |
