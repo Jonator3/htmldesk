@@ -733,6 +733,8 @@ impl DocumentMutator<'_> {
     pub fn remove_and_drop_all_children(&mut self, node_id: NodeId) {
         let parent = &mut self.doc.nodes[node_id];
         let parent_is_in_doc = parent.flags.is_in_document();
+        // htmldesk patch: without it the old boxes stay, or keep ids of dropped nodes (panic)
+        parent.insert_damage(ALL_DAMAGE);
         let children = mem::take(&mut parent.children);
         self.mutations_occurred |= parent_is_in_doc && !children.is_empty();
 

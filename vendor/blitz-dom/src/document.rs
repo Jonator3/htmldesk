@@ -3201,10 +3201,12 @@ impl BaseDocument {
         let (pos, layout) = self.physical_unrounded_geometry(node_id);
         let size = layout.size;
         let scroll = self.client_scroll_offset(node);
+        // htmldesk patch: an element's own scroll offset moves its content, not its box
+        let own_scroll = node.scroll_offset();
 
         Some(BoundingRect {
-            x: snap_to_layout_unit(pos.x as f64 - scroll.x),
-            y: snap_to_layout_unit(pos.y as f64 - scroll.y),
+            x: snap_to_layout_unit(pos.x as f64 + own_scroll.x - scroll.x),
+            y: snap_to_layout_unit(pos.y as f64 + own_scroll.y - scroll.y),
             width: snap_to_layout_unit(size.width as f64),
             height: snap_to_layout_unit(size.height as f64),
         })
