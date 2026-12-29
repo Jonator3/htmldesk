@@ -323,9 +323,12 @@ impl selectors::Element for BlitzNode<'_> {
             // htmldesk patch
             NonTSPseudoClass::UserInvalid => self.element_state().contains(ElementState::USER_INVALID),
             NonTSPseudoClass::UserValid => false,
-            NonTSPseudoClass::MozMeterOptimum => false,
-            NonTSPseudoClass::MozMeterSubOptimum => false,
-            NonTSPseudoClass::MozMeterSubSubOptimum => false,
+            // htmldesk patch
+            NonTSPseudoClass::MozMeterOptimum => self.element_state().contains(ElementState::OPTIMUM),
+            // htmldesk patch
+            NonTSPseudoClass::MozMeterSubOptimum => self.element_state().contains(ElementState::SUB_OPTIMUM),
+            // htmldesk patch
+            NonTSPseudoClass::MozMeterSubSubOptimum => self.element_state().contains(ElementState::SUB_SUB_OPTIMUM),
         }
     }
 

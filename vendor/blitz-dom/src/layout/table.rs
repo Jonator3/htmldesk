@@ -50,6 +50,8 @@ pub struct TableContext {
     pub computed_grid_info: AtomicRefCell<Option<DetailedGridInfo<Atom>>>,
     pub border_style: Option<ServoArc<Border>>,
     pub border_collapse: BorderCollapse,
+    /// htmldesk patch: where the caption is, if there is one
+    pub caption_side: Option<CaptionSide>,
     /// Backing storage for `calc()` track sizes synthesised by the table layout code.
     /// Taffy stores calc values as raw pointers, so these must outlive the `style`.
     #[allow(dead_code)]
@@ -70,6 +72,8 @@ pub struct TableCell {
     pub row: u16,
     /// Index of the column the cell originates in
     pub column: u16,
+    /// htmldesk patch: a `<caption>`, which spans the table and is no cell of its rows
+    pub is_caption: bool,
     style: taffy::Style<Atom>,
 }
 
@@ -294,6 +298,23 @@ pub(crate) fn build_table_context(
             );
         }
     }
+    // htmldesk patch: a `<caption>` gets a row of its own, above or below the others
+    let caption = children.iter().copied().find_map(|id| caption_cell(doc, id));
+    let caption_side = caption.as_ref().map(|(_, side)| *side);
+    if let Some((mut caption, side)) = caption {
+        let line = match side {
+            CaptionSide::Top => {
+                for cell in &mut cells {
+                    cell.style.grid_row.start = shifted(&cell.style.grid_row.start);
+                }
+                1
+            }
+            CaptionSide::Bottom => row as i16 + 1,
+        };
+        caption.style.grid_row.start = style_helpers::line(line);
+        cells.push(caption);
+    }
+
     let remaining_column = if is_fixed {
         style_helpers::minmax(style_helpers::length(0.0), style_helpers::fr(1.0))
     } else {
@@ -431,11 +452,57 @@ pub(crate) fn build_table_context(
             columns,
             computed_grid_info: AtomicRefCell::new(None),
             border_collapse,
+            caption_side,
             border_style: first_cell_border,
             calc_values,
         },
         layout_children,
     )
+}
+
+/// htmldesk patch
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CaptionSide {
+    Top,
+    Bottom,
+}
+
+/// htmldesk patch: one grid row further down
+fn shifted(line: &taffy::GridPlacement<Atom>) -> taffy::GridPlacement<Atom> {
+    match line {
+        taffy::GridPlacement::Line(line) => style_helpers::line(line.as_i16() + 1),
+        other => other.clone(),
+    }
+}
+
+/// htmldesk patch: the grid item for a `<caption>`
+fn caption_cell(doc: &mut BaseDocument, node_id: NodeId) -> Option<(TableCell, CaptionSide)> {
+    let node = &mut doc.nodes[node_id];
+    let style = node.primary_styles()?;
+    if style.clone_display().outside() != DisplayOutside::TableCaption {
+        return None;
+    }
+    let side = match style.slow_clone_caption_side() {
+        style::computed_values::caption_side::T::Bottom => CaptionSide::Bottom,
+        _ => CaptionSide::Top,
+    };
+    let mut item: taffy::Style<Atom> = stylo_taffy::to_taffy_style(&style);
+    drop(style);
+    item.grid_column = taffy::Line {
+        start: style_helpers::line(1),
+        end: style_helpers::line(-1),
+    };
+    // It wraps to the width of the table and does not make the columns wider
+    item.size.width = style_helpers::length(0.0);
+    item.min_size.width = style_helpers::percent(1.0);
+    let cell = TableCell {
+        node_id,
+        row: 0,
+        column: 0,
+        is_caption: true,
+        style: item,
+    };
+    Some((cell, side))
 }
 
 /// Collect `<col>` elements (and `display: table-column` elements) along with their
@@ -541,6 +608,11 @@ fn collect_table_cells(
         tracing::info!("Ignoring table descendent because it has no styles");
         return;
     };
+
+    // htmldesk patch: a caption is built like a cell, see `caption_cell`
+    if display.outside() == DisplayOutside::TableCaption {
+        return;
+    }
 
     if display.outside() == DisplayOutside::None {
         node.remove_damage(CONSTRUCT_DESCENDENT | CONSTRUCT_FC | CONSTRUCT_BOX);
@@ -733,6 +805,7 @@ fn collect_table_cells(
             cells.push(TableCell {
                 node_id,
                 row: row.saturating_sub(1),
+                is_caption: false,
                 column: col,
                 style,
             });

@@ -141,6 +141,9 @@ impl BaseDocument {
         self.resolve_layout();
         // htmldesk patch: the placeholder of a textarea wraps at the width layout gave it
         self.refresh_fallback_texts();
+        // htmldesk patch: due tooltips, and select lists whose select moved
+        self.update_overlay();
+        self.advance_animated_images();
         self.clamp_viewport_scroll();
         self.clamp_scroll_animation();
         self.queue_scrollend_events();

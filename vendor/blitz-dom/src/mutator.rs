@@ -330,6 +330,20 @@ impl DocumentMutator<'_> {
             self.restyle_for_attribute_change(node_id, &name.local);
         }
 
+        // htmldesk patch: a program that sets `selected` chooses that option
+        if name.local == local_name!("selected")
+            && self.doc.nodes[node_id].data.is_element_with_tag_name(&local_name!("option"))
+        {
+            match self.doc.option_select(node_id) {
+                Some(select) if !self.doc.is_multiple_select(select) => {
+                    self.doc.set_selected_options(select, &[node_id]);
+                }
+                _ => {
+                    self.doc.set_option_state(node_id, true);
+                }
+            }
+        }
+
         // htmldesk patch: opening a `<details>` must build its loose text again
         if name.local == local_name!("open") {
             self.rebuild_details(node_id);
@@ -495,6 +509,17 @@ impl DocumentMutator<'_> {
             self.doc.snapshot_node(node_id, &name.local);
 
             self.restyle_for_attribute_change(node_id, &name.local);
+        }
+
+        // htmldesk patch: a program that sets `selected` chooses that option
+        if name.local == local_name!("selected")
+            && self.doc.nodes[node_id].data.is_element_with_tag_name(&local_name!("option"))
+        {
+            match self.doc.option_select(node_id) {
+                _ => {
+                    self.doc.set_option_state(node_id, false);
+                }
+            }
         }
 
         // htmldesk patch: opening a `<details>` must build its loose text again

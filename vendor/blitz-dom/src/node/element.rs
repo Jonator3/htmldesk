@@ -483,6 +483,11 @@ impl ElementData {
             data.element_state.insert(ElementState::CHECKED);
         }
 
+        // htmldesk patch: `option:checked`
+        if data.name.local == local_name!("option") && data.has_attr(local_name!("selected")) {
+            data.element_state.insert(ElementState::CHECKED);
+        }
+
         // The element state needs to be modified if the element can be disabled.
         if data.can_be_disabled() {
             data.element_state
@@ -939,6 +944,9 @@ pub struct RasterImageData {
     pub height: u32,
     /// The raw image data in RGBA8 format
     pub data: Blob<u8>,
+    /// htmldesk patch: all frames of a moving GIF; `data` is the one to show
+    pub frames: Option<Arc<crate::animated_image::Frames>>,
+    pub started: Option<blitz_traits::time::Timestamp>,
 }
 impl RasterImageData {
     pub fn new(width: u32, height: u32, data: Arc<Vec<u8>>) -> Self {
@@ -946,6 +954,8 @@ impl RasterImageData {
             width,
             height,
             data: Blob::new(data),
+            frames: None,
+            started: None,
         }
     }
 }

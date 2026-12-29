@@ -338,6 +338,8 @@ impl ElementCx<'_, '_> {
             let bounds = table
                 .cells
                 .iter()
+                // htmldesk patch
+                .filter(|cell| !cell.is_caption)
                 .filter_map(|cell| cell_rect(cell.node_id))
                 .reduce(|a, b| a.union(b));
             (Size::new(gap.width, gap.height), bounds)
@@ -347,7 +349,7 @@ impl ElementCx<'_, '_> {
         let before = Size::new((gutter.width / 2.0).ceil(), (gutter.height / 2.0).ceil());
         let after = gutter - before;
 
-        for cell in &table.cells {
+        for cell in table.cells.iter().filter(|cell| !cell.is_caption) {
             let no_colors = [None, None];
             let column = column_colors
                 .get(cell.column as usize)

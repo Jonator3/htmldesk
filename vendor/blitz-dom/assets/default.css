@@ -1174,3 +1174,25 @@ slot {
         background-color: transparent;
     }
 }
+
+/* htmldesk patch: controls that htmldesk draws */
+progress, meter {
+  display: inline-block; vertical-align: middle; width: 160px; height: 10px;
+  font-size: 0; line-height: 0; overflow: hidden;
+}
+input[type=range] {
+  display: inline-block; vertical-align: middle; width: 160px; height: 18px;
+  border: 0; padding: 0; background: transparent;
+}
+select {
+  display: inline-block; vertical-align: middle; box-sizing: border-box; width: 160px; height: 28px;
+  overflow: hidden; white-space: nowrap; user-select: none;
+}
+select > * { display: none; }
+select[multiple] { overflow: auto; height: 8em; white-space: normal; }
+select[multiple] > option, select[multiple] > optgroup, select[multiple] > optgroup > option {
+  display: block; white-space: nowrap;
+}
+select[multiple] > optgroup::before { content: attr(label); display: block; font-weight: bold; }
+select[multiple] > optgroup > option { padding-left: 14px; }
+select option:checked { background-color: Highlight; color: HighlightText; }

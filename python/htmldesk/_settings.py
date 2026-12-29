@@ -269,8 +269,8 @@ def _bind(element, key):
 
     spec = settings._spec(key)
     tag = element.tag_name.lower()
-    if tag not in ("input", "textarea"):
-        raise TypeError(f"bind_setting needs an <input> or <textarea>, not <{tag}>")
+    if tag not in ("input", "textarea", "select"):
+        raise TypeError(f"bind_setting needs an <input>, <textarea> or <select>, not <{tag}>")
     kind = _field_kind(element)
     wanted = spec["type"]
 

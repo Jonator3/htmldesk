@@ -77,6 +77,9 @@ class Element:
     text_content: str
     value: str
     checked: bool
+    selected_index: int
+    @property
+    def selected_values(self) -> list[str] | None: ...
     disabled: bool
     @property
     def tag_name(self) -> str: ...

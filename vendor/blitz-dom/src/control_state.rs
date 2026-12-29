@@ -5,10 +5,10 @@ use blitz_traits::node_id::NodeId;
 use markup5ever::local_name;
 use style_dom::ElementState;
 
-use crate::{BaseDocument, Node, traversal::TreeTraverser};
+use crate::{BaseDocument, MeterZone, Node, meter_zone, traversal::TreeTraverser};
 
-const TEXT_TYPES: [&str; 8] = [
-    "text", "password", "email", "search", "number", "tel", "url", "",
+const TEXT_TYPES: [&str; 11] = [
+    "text", "password", "email", "search", "number", "tel", "url", "color", "date", "time", "",
 ];
 
 impl Node {
@@ -87,6 +87,22 @@ impl BaseDocument {
             self.set_state(id, ElementState::ENABLED, !disabled);
             self.set_state(id, ElementState::READWRITE, editable);
             self.set_state(id, ElementState::PLACEHOLDER_SHOWN, placeholder);
+        }
+        self.refresh_meter_states(root);
+    }
+
+    /// For `:-moz-meter-optimum` and friends, so that themes can colour a meter.
+    fn refresh_meter_states(&mut self, root: NodeId) {
+        let meters: Vec<(NodeId, MeterZone)> = TreeTraverser::new_with_root(self, root)
+            .filter_map(|id| {
+                let element = self.nodes[id].element_data()?;
+                (element.name.local == local_name!("meter")).then(|| (id, meter_zone(element)))
+            })
+            .collect();
+        for (id, zone) in meters {
+            self.set_state(id, ElementState::OPTIMUM, zone == MeterZone::Optimum);
+            self.set_state(id, ElementState::SUB_OPTIMUM, zone == MeterZone::SubOptimum);
+            self.set_state(id, ElementState::SUB_SUB_OPTIMUM, zone == MeterZone::SubSubOptimum);
         }
     }
 

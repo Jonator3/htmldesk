@@ -410,7 +410,9 @@ impl LayoutPassState<'_> {
                         }
                         None
                         | Some(
-                            "text" | "password" | "email" | "number" | "tel" | "url" | "search",
+                            "text" | "password" | "email" | "number" | "tel" | "url" | "search"
+                                // htmldesk patch
+                                | "color" | "date" | "time",
                         ) => {
                             return compute_leaf_layout(
                                 inputs,

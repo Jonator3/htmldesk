@@ -38,6 +38,11 @@ pub(crate) fn handle_key_or_input_event(
             return;
         }
 
+        // htmldesk patch: keys on a focused select or slider
+        if control_key(doc, target, event, timestamp) {
+            return;
+        }
+
         // htmldesk patch, before text input: Space would otherwise become a `keypress`
         if super::activation::key_down(doc, target, event, timestamp) {
             return;
@@ -295,6 +300,36 @@ impl BaseDocument {
 
 /// https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#field-that-blocks-implicit-submission
 /// htmldesk patch
+fn control_key(
+    doc: &mut BaseDocument,
+    target: NodeId,
+    event: &BlitzKeyEvent,
+    timestamp: Timestamp,
+) -> bool {
+    let shortcut = event.modifiers.intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::META);
+    if !event.state.is_pressed() || shortcut || doc.nodes[target].is_disabled() {
+        return false;
+    }
+    if !doc.is_select(target) {
+        return doc.range_key(target, &event.key, timestamp);
+    }
+    let opens = matches!(&event.key, Key::Named(NamedKey::Enter))
+        || matches!(&event.key, Key::Character(c) if c == " ");
+    if opens && !doc.is_multiple_select(target) {
+        doc.open_popup(target);
+        return true;
+    }
+    let current = doc.selected_options(target).last().copied();
+    match doc.option_for_key(target, current, &event.key, timestamp) {
+        Some(option) => {
+            doc.choose_options(target, &[option], timestamp);
+            true
+        }
+        None => false,
+    }
+}
+
+/// htmldesk patch
 fn step_number(
     doc: &mut BaseDocument,
     node_id: NodeId,
@@ -341,6 +376,8 @@ fn implicit_form_submission(doc: &mut BaseDocument, text_target: NodeId, timesta
                         | "time"
                         | "datetime-local"
                         | "number"
+                        // htmldesk patch
+                        | "color"
                 )
             })
         })

@@ -43,7 +43,9 @@ mod config;
 /// CSSOM stylesheet access (`document.styleSheets`, `CSSStyleSheet`, `CSSRule`)
 mod cssom;
 mod debug;
+mod animated_image;
 mod control_state;
+mod controls;
 mod fallback_text;
 mod input_rules;
 mod events;
@@ -74,6 +76,10 @@ mod tree;
 
 mod url;
 
+pub use controls::{
+    MeterZone, Overlay, Popup, PopupRow, Range, Tooltip, meter_fraction, meter_zone,
+    progress_fraction,
+};
 pub use cssom::{CssRuleInfo, CssomError};
 pub use resolved_style::{
     css_property_is_supported, parse_transform_matrix, resolved_style_property_names,
@@ -88,8 +94,12 @@ pub mod util;
 mod accessibility;
 
 pub use crate::layout::LayoutPassState;
-pub use crate::layout::paint_tree::{HoistedPaintChild, StackingContext, hoisted_child_position};
+pub use crate::layout::paint_tree::{
+    HoistedPaintChild, StackingContext, hoisted_child_clip,
+    hoisted_child_position,
+};
 pub use crate::layout::replaced::IntrinsicSizes;
+pub use crate::layout::table::CaptionSide;
 #[cfg(feature = "custom-widget")]
 pub use crate::node::Widget;
 pub use parley_web::{full_size_kana, full_width};

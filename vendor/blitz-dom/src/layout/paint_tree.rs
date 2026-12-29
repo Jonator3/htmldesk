@@ -19,7 +19,7 @@ use crate::tree::NodeTree;
 use crate::{BaseDocument, Node};
 use style::properties::generated::longhands::position::computed_value::T as Position;
 use style::selector_parser::RestyleDamage;
-use style::values::computed::Float;
+use style::values::computed::{Float, Overflow};
 use style::values::specified::box_::DisplayInside;
 use taffy::{Point, Rect};
 
@@ -64,6 +64,44 @@ pub fn hoisted_child_position(tree: &NodeTree, sc_root_id: NodeId, child_id: Nod
         current = node.containing_block();
     }
     position
+}
+
+/// htmldesk patch: the part of the stacking context in which a hoisted box can be seen. Without
+/// it a `z-index` child is painted outside the scroll boxes around it. Same coordinates as
+/// [`hoisted_child_position`]; `None` if nothing in between clips. Rounded corners are ignored.
+pub fn hoisted_child_clip(tree: &NodeTree, sc_root_id: NodeId, child_id: NodeId) -> Option<Rect<f32>> {
+    let mut clip: Option<Rect<f32>> = None;
+    let mut current = tree[child_id].containing_block();
+    while let Some(id) = current {
+        let node = tree.get(id)?;
+        if id == sc_root_id || node.is_root_element() {
+            break;
+        }
+        let clips = node.primary_styles().is_some_and(|style| {
+            style.clone_overflow_x() != Overflow::Visible
+                || style.clone_overflow_y() != Overflow::Visible
+        });
+        if clips {
+            let layout = node.final_layout();
+            let offset = hoisted_child_position(tree, sc_root_id, id);
+            let left = offset.x + layout.location.x;
+            let top = offset.y + layout.location.y;
+            let inner = Rect {
+                left: left + layout.border.left,
+                top: top + layout.border.top,
+                right: left + layout.size.width - layout.border.right,
+                bottom: top + layout.size.height - layout.border.bottom,
+            };
+            clip = Some(clip.map_or(inner, |c| Rect {
+                left: c.left.max(inner.left),
+                top: c.top.max(inner.top),
+                right: c.right.min(inner.right),
+                bottom: c.bottom.min(inner.bottom),
+            }));
+        }
+        current = node.containing_block();
+    }
+    clip
 }
 
 /// A child with a z_index that is hoisted up to it's containing Stacking Context for paint purposes

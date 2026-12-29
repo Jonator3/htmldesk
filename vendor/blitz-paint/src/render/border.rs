@@ -561,7 +561,7 @@ impl ElementCx<'_, '_> {
         let outer_border_style = self.style.get_border();
 
         let cols = PhysicalTracks::from_tracks(&grid_info.columns);
-        let rows = PhysicalTracks::from_tracks(&grid_info.rows);
+        let rows = PhysicalTracks::from_tracks(&grid_info.rows).without_caption(table.caption_side);
 
         // TODO: support different colors for different borders
         let current_color = self.style.clone_color();

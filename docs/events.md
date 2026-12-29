@@ -56,9 +56,9 @@ on release, presses buttons and `<summary>` and ticks checkboxes and radio butto
 | `delta_x`, `delta_y` | `WHEEL`: how far the wheel turned, in pixels (a wheel notch is a "line" of 20 pixels), positive = down / right like `deltaY` in a browser; also `client_x`, `client_y` and the modifier keys. A trackpad reports its own pixel amounts. `None` on other events |
 | `shift_key`, `ctrl_key`, `alt_key`, `meta_key` | modifier keys |
 | `value` | the control's text for `INPUT` / `CHANGE` / `INVALID` |
-| `reason` | `INVALID`: `"required"`, `"number"`, `"min"` or `"max"` |
+| `reason` | `INVALID`: `"required"`, `"number"`, `"min"`, `"max"` or `"format"` |
 | `width`, `height` | `RESIZE`: the new size in pixels, border included |
-| `form_data` | for `SUBMIT`: dict of typed values: text `str`, checkbox `bool` (or its `value`), number/range `float`, repeated names `list`, file `pathlib.Path` |
+| `form_data` | for `SUBMIT`: dict of typed values: text `str`, checkbox `bool` (or its `value`), number/range `float`, `<select>` `str` (`multiple`: always a `list`), repeated names `list`, file `pathlib.Path` |
 | `files`, `text`, `data_types` | drag and drop; `files` is a list of `pathlib.Path`, filled from `DROP` on |
 | `prevent_default()` | cancel the default action (for example keep a window open); `default_prevented` tells whether that happened |
 
@@ -69,7 +69,7 @@ App events have an `AppEvent` object: `THEME_CHANGED` has `theme`; `SETTING_CHAN
 
 ## Form rules
 
-Before `SUBMIT`, htmldesk checks `required` and, for number fields, the format, `min` and `max`. If a field fails:
+Before `SUBMIT`, htmldesk checks `required`, the format of number, `color`, `date` and `time` fields, and `min` and `max` of numbers. If a field fails:
 
 - `SUBMIT` is not sent.
 - Each failing field gets `INVALID` (it does not bubble), a radio group only once.
@@ -77,6 +77,9 @@ Before `SUBMIT`, htmldesk checks `required` and, for number fields, the format, 
 
 `<form novalidate>` or `<button formnovalidate>` skips the check. Disabled and `readonly` fields are not checked.
 `dispatch_event(EventType.SUBMIT)` checks nothing.
+
+A `<select>` sends `INPUT` and `CHANGE` when a choice is made. A slider sends `INPUT` while it moves and `CHANGE`
+when it is let go.
 
 ## Synthetic events
 

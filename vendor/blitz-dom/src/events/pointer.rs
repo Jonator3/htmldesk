@@ -1,3 +1,5 @@
+use crate::Range;
+use keyboard_types::Modifiers;
 use blitz_traits::node_id::NodeId;
 use std::collections::VecDeque;
 use std::time::Duration;
@@ -65,6 +67,8 @@ pub(crate) enum DragMode {
     PendingSelection { x: f32, y: f32 },
     /// We are currently dragging a selection (probably mouse)
     Selecting,
+    /// htmldesk patch: the thumb of a range input follows the pointer
+    Range { node_id: NodeId, start: f64 },
     /// Selectstart was canceled; this drag cannot select until release.
     SelectionCancelled,
     /// We are currently panning the document with a drag (probably touch)
@@ -281,6 +285,12 @@ pub(crate) fn handle_pointermove(
         return has_changed;
     }
 
+    // htmldesk patch
+    if let DragMode::Range { node_id, .. } = doc.drag_mode {
+        doc.drag_range(node_id, x, timestamp);
+        return true;
+    }
+
     if let DragMode::ScrollbarDrag(state) = &mut doc.drag_mode {
         let ScrollbarRef { node_id, axis } = state.scrollbar;
         let pos = match axis {
@@ -420,6 +430,14 @@ pub(crate) fn record_pointerdown(
 }
 
 /// The default action of a `pointerdown`, which [`record_pointerdown`] has recorded.
+/// htmldesk patch: the usable slider at a node
+fn range_at(doc: &BaseDocument, node_id: NodeId) -> Option<(NodeId, Range)> {
+    let node_id = doc.nearest_non_anonymous_ancestor(node_id)?;
+    let node = &doc.nodes[node_id];
+    let range = Range::of(node.element_data()?)?;
+    (!node.is_disabled()).then_some((node_id, range))
+}
+
 pub(crate) fn handle_pointerdown(
     doc: &mut BaseDocument,
     target: NodeId,
@@ -458,6 +476,16 @@ pub(crate) fn handle_pointerdown(
             doc.shell_provider.request_redraw();
             return;
         }
+    }
+
+    // htmldesk patch: pressing on a slider moves the thumb there and drags it
+    if button == MouseEventButton::Main
+        && let Some((node_id, range)) = range_at(doc, hit.node_id)
+    {
+        doc.set_focus_to_at(node_id, timestamp);
+        doc.drag_mode = DragMode::Range { node_id, start: range.value };
+        doc.drag_range(node_id, x, timestamp);
+        return;
     }
 
     // Use hit.node_id for determining the actual clicked element.
@@ -601,7 +629,16 @@ pub(crate) fn handle_pointerup(
     // Don't dispatch click if we were doing a text selection drag or panning
     // the document with a touch. Nor for a prevented touch or pen: that may be a
     // prevented `touchend`, which does suppress the click.
-    let do_click = drag_mode == DragMode::None && (!default_prevented || event.is_mouse());
+    // htmldesk patch: a slider reports `change` once, when it is let go
+    if let DragMode::Range { node_id, start } = drag_mode
+        && let Some((_, range)) = range_at(doc, node_id)
+        && range.value != start
+    {
+        doc.queue_change(node_id, range.text(), timestamp);
+    }
+
+    let do_click = matches!(drag_mode, DragMode::None | DragMode::Range { .. })
+        && (!default_prevented || event.is_mouse());
 
     // Repaint so a dragged scrollbar thumb drops its active styling, and
     // restart its fade-out delay now that the drag no longer holds it shown
@@ -676,6 +713,35 @@ pub(crate) fn handle_click(
             }
 
             match el.name.local {
+                // htmldesk patch: `<select>`
+                local_name!("select") => {
+                    doc.set_focus_to_at(node_id, timestamp);
+                    if !doc.is_multiple_select(node_id) {
+                        doc.open_popup(node_id);
+                    }
+                    break 'matched;
+                }
+                local_name!("option") => {
+                    if let Some(select) = doc.option_select(node_id)
+                        && doc.is_multiple_select(select)
+                        && !doc.option_disabled(node_id)
+                        && !doc.nodes[select].is_disabled()
+                    {
+                        let mut chosen = vec![node_id];
+                        if event.mods.intersects(Modifiers::CONTROL | Modifiers::META) {
+                            chosen = doc.selected_options(select);
+                            match chosen.iter().position(|&id| id == node_id) {
+                                Some(at) => {
+                                    chosen.remove(at);
+                                }
+                                None => chosen.push(node_id),
+                            }
+                        }
+                        doc.set_focus_to_at(select, timestamp);
+                        doc.choose_options(select, &chosen, timestamp);
+                        break 'matched;
+                    }
+                }
                 local_name!("input") if el.attr(local_name!("type")) == Some("checkbox") => {
                     let mut is_checked = false;
                     doc.snapshot_node_and(node_id, ElementState::CHECKED, |node| {
