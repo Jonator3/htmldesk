@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/Jonator3/htmldesk/compare/v0.6.0...v0.7.0) (2026-12-29)
+
+
+### Features
+
+* add select, slider, bars, tooltips, captions and moving GIFs ([#20](https://github.com/Jonator3/htmldesk/issues/20)) ([fdc415c](https://github.com/Jonator3/htmldesk/commit/fdc415c3fa72224a3426d23a8886d0c69df4b534))
+
+
+### Bug Fixes
+
+* keep selected text readable in the dark theme ([fdc415c](https://github.com/Jonator3/htmldesk/commit/fdc415c3fa72224a3426d23a8886d0c69df4b534))
+
 ## [0.6.0](https://github.com/Jonator3/htmldesk/compare/v0.5.3...v0.6.0) (2026-12-28)
 
 
