@@ -5,7 +5,7 @@ use blitz_dom::{BaseDocument, ElementData, LocalName, NodeId, local_name};
 
 pub struct Failure {
     pub node: NodeId,
-    /// "required", "number", "min" or "max"
+    /// "required", "format", "number", "min" or "max"
     pub reason: &'static str,
     pub value: String,
 }
@@ -48,6 +48,7 @@ fn broken_rule(
     }
     if element.has_attr(local_name!("required")) {
         let missing = match kind {
+            "select" => value.is_empty(),
             "checkbox" => element.checkbox_input_checked() != Some(true),
             "radio" => !radio_group_checked(doc, controls, element.attr(local_name!("name"))),
             "file" => element
@@ -58,6 +59,9 @@ fn broken_rule(
         if missing {
             return Some("required");
         }
+    }
+    if !value.is_empty() && !has_format(kind, value) {
+        return Some("format");
     }
     if kind == "number" && !value.is_empty() {
         let Some(number) = value.trim().parse::<f64>().ok().filter(|n| n.is_finite()) else {
@@ -71,6 +75,42 @@ fn broken_rule(
         }
     }
     None
+}
+
+/// Whether `value` is a colour, a date or a time, for the fields that ask for one.
+fn has_format(kind: &str, value: &str) -> bool {
+    let number = |text: &str, digits: usize, max: u32| {
+        (text.len() == digits && text.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| text.parse::<u32>().ok())
+            .flatten()
+            .filter(|&n| n <= max)
+    };
+    match kind {
+        "color" => value
+            .strip_prefix('#')
+            .is_some_and(|hex| hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit())),
+        "time" => matches!(
+            value.split_once(':'),
+            Some((hours, minutes)) if number(hours, 2, 23).is_some() && number(minutes, 2, 59).is_some()
+        ),
+        "date" => {
+            let mut parts = value.split('-');
+            let year = parts.next().and_then(|y| number(y, 4, 9999));
+            let month = parts.next().and_then(|m| number(m, 2, 12)).filter(|&m| m > 0);
+            let day = parts.next().and_then(|d| number(d, 2, 31)).filter(|&d| d > 0);
+            let (Some(year), Some(month), Some(day), None) = (year, month, day, parts.next()) else {
+                return false;
+            };
+            let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+            let length = match month {
+                2 => 28 + u32::from(leap),
+                4 | 6 | 9 | 11 => 30,
+                _ => 31,
+            };
+            day <= length
+        }
+        _ => true,
+    }
 }
 
 /// Mark the form's invalid fields (and unmark the others). Returns them in document order,
@@ -96,7 +136,14 @@ pub fn check(doc: &mut BaseDocument, form: NodeId, submitter: Option<NodeId>) ->
             && !n.is_disabled()
             && !element.has_attr(local_name!("readonly"))
         {
-            let value = value_of(element);
+            let value = match &*element.name.local {
+                "select" => doc
+                    .selected_options(node)
+                    .first()
+                    .map(|&option| doc.option_value(option))
+                    .unwrap_or_default(),
+                _ => value_of(element),
+            };
             if let Some(reason) = broken_rule(doc, &controls, element, &value) {
                 failure = Some(Failure { node, reason, value });
             }

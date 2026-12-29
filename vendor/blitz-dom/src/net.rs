@@ -48,6 +48,8 @@ pub(crate) fn stylesheet_request(mut request: Request) -> Request {
 #[derive(Clone, Debug)]
 pub enum Resource {
     Image(ImageType, u32, u32, Arc<Vec<u8>>),
+    /// htmldesk patch: a moving GIF
+    Animation(ImageType, crate::node::RasterImageData),
     #[cfg(feature = "svg")]
     Svg(ImageType, crate::node::SvgImageData),
     Css(DocumentStyleSheet),
@@ -591,6 +593,11 @@ impl NetHandler for ResourceHandler<ImageHandler> {
 
 impl ImageHandler {
     fn parse(&self, bytes: Bytes) -> Result<Resource, String> {
+        // htmldesk patch: moving GIFs
+        if let Some(animation) = crate::animated_image::decode(&bytes) {
+            return Ok(Resource::Animation(self.kind, animation));
+        }
+
         let image_err = match image::ImageReader::new(Cursor::new(&bytes))
             .with_guessed_format()
             .expect("IO errors impossible with Cursor")

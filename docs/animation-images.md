@@ -15,15 +15,16 @@ sprite driven by loops, and a gear rotated and a bar filled with `animate()`). I
 ```
 
 - Files load from the views folder only ([what loads from where](templates.md#what-loads-from-where)).
-  PNG, JPEG, GIF (the first picture), WebP and SVG are drawn; BMP is not.
+  PNG, JPEG, GIF, WebP and SVG are drawn; BMP is not.
+- A moving GIF in an `<img>` plays in a loop and rests while out of sight. As a CSS background, or when its
+  frames would need more than 128 MB of memory, it shows its first picture.
 - Change a picture from Python by setting `src`, and size or fit with CSS (`object-fit: cover` works):
 
   ```python
   self["big"].set_attribute("src", "img/forest.png")
   ```
 - SVG: a CSS `background-image` that is an SVG is drawn once and not tiled. `<img src="x.svg">` is the safest form.
-- Not available: `<video>` and `<canvas>`, and moving GIFs (the first picture is shown): animate
-  with the methods below.
+- Not available: `<video>` and `<canvas>`: animate with the methods below.
 
 ## Animating
 

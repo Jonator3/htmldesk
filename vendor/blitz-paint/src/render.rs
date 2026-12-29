@@ -2,6 +2,8 @@ mod background;
 mod border;
 mod box_shadow;
 mod clip_path;
+/// htmldesk patch
+mod controls;
 mod form_controls;
 mod mask;
 
@@ -19,7 +21,7 @@ use crate::kurbo_css::NonUniformRoundedRectRadii;
 use crate::layers::LayerManager;
 use crate::sizing::compute_object_fit;
 use crate::text::{DrawTextContext, TextPaintOptions};
-use crate::{CustomWidgetSceneMap, SELECTION_COLOR};
+use crate::CustomWidgetSceneMap;
 use anyrender::{AntiAliasing, PaintScene, Scene};
 use blitz_dom::node::{
     ListItemLayout, ListItemLayoutPosition, Marker, NodeData, RasterImageData, TextInputData,
@@ -79,6 +81,19 @@ impl<'a> PhysicalTracks<'a> {
         Self {
             positions,
             reversed,
+        }
+    }
+
+    /// htmldesk patch: without the track of a `<caption>`, which gets no borders
+    pub(crate) fn without_caption(self, side: Option<blitz_dom::CaptionSide>) -> Self {
+        let positions = match side {
+            Some(blitz_dom::CaptionSide::Top) => self.positions.get(1..),
+            Some(blitz_dom::CaptionSide::Bottom) => self.positions.split_last().map(|(_, rest)| rest),
+            None => None,
+        };
+        Self {
+            positions: positions.unwrap_or(self.positions),
+            ..self
         }
     }
 
@@ -272,6 +287,8 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
         };
 
         self.render_element(scene, root_id, root_transform, viewport_clip_rect);
+        // htmldesk patch: open select lists and tooltips lie above everything
+        self.draw_overlay(scene);
 
         // Render debug overlay
         if self.dom.devtools().highlight_hover {
@@ -748,6 +765,7 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
                                 cx.draw_custom_widget(scene);
                                 cx.draw_sub_document(scene);
                                 cx.draw_input(scene);
+                                cx.draw_control(scene);
                                 cx.draw_text_input_text(scene, content_position);
                                 cx.draw_fallback_text(scene, content_position);
                                 cx.draw_inline_layout(scene, content_position);
@@ -1070,6 +1088,8 @@ impl ElementCx<'_, '_> {
                     transform,
                     sel_start,
                     sel_end,
+                    // htmldesk patch
+                    crate::selection_color(self.style.get_inherited_text().color.as_srgb_color()),
                 );
             }
 
@@ -1118,11 +1138,14 @@ impl ElementCx<'_, '_> {
 
             if self.node.is_focussed() {
                 // Render selection/caret
+                let selection = crate::selection_color(
+                    self.style.get_inherited_text().color.as_srgb_color(),
+                );
                 for (rect, _line_idx) in input_data.editor.selection_geometry().iter() {
                     scene.fill(
                         Fill::NonZero,
                         transform,
-                        SELECTION_COLOR,
+                        selection,
                         None,
                         &convert_rect(rect),
                         AntiAliasing::Enabled,
@@ -1261,6 +1284,32 @@ impl ElementCx<'_, '_> {
         }
     }
 
+    /// A `z-index` child, clipped by the scroll boxes between it and its stacking context.
+    fn draw_hoisted(
+        &self,
+        scene: &mut impl PaintScene,
+        child: &blitz_dom::HoistedPaintChild,
+        transform: Affine,
+        clip_rect: Rect,
+    ) {
+        let position = child.position(self.node.tree(), self.node.id);
+        let pos = kurbo::Vec2 {
+            x: position.x as f64 * self.scale,
+            y: position.y as f64 * self.scale,
+        };
+        // htmldesk patch
+        let clip = blitz_dom::hoisted_child_clip(self.node.tree(), self.node.id, child.node_id);
+        if let Some(c) = clip {
+            let area = Rect::new(c.left as f64, c.top as f64, c.right as f64, c.bottom as f64)
+                .scale_from_origin(self.scale);
+            scene.push_clip_layer(Fill::NonZero, transform, &area);
+        }
+        self.render_node(scene, child.node_id, transform.pre_translate(pos), clip_rect);
+        if clip.is_some() {
+            scene.pop_layer();
+        }
+    }
+
     fn draw_children(
         &self,
         scene: &mut impl PaintScene,
@@ -1271,17 +1320,7 @@ impl ElementCx<'_, '_> {
 
         if let Some(hoisted) = &self.node.stacking_context {
             for hoisted_child in hoisted.neg_z_hoisted_children() {
-                let position = hoisted_child.position(self.node.tree(), self.node.id);
-                let pos = kurbo::Vec2 {
-                    x: position.x as f64 * self.scale,
-                    y: position.y as f64 * self.scale,
-                };
-                self.render_node(
-                    scene,
-                    hoisted_child.node_id,
-                    parent_style_transform.pre_translate(pos),
-                    clip_rect,
-                );
+                self.draw_hoisted(scene, hoisted_child, parent_style_transform, clip_rect);
             }
         }
 
@@ -1316,17 +1355,7 @@ impl ElementCx<'_, '_> {
         // Positive z_index hoisted nodes
         if let Some(hoisted) = &self.node.stacking_context {
             for hoisted_child in hoisted.pos_z_hoisted_children() {
-                let position = hoisted_child.position(self.node.tree(), self.node.id);
-                let pos = kurbo::Vec2 {
-                    x: position.x as f64 * self.scale,
-                    y: position.y as f64 * self.scale,
-                };
-                self.render_node(
-                    scene,
-                    hoisted_child.node_id,
-                    parent_style_transform.pre_translate(pos),
-                    clip_rect,
-                );
+                self.draw_hoisted(scene, hoisted_child, parent_style_transform, clip_rect);
             }
         }
     }

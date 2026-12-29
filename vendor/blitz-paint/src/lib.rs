@@ -30,6 +30,15 @@ const FONT_EMBOLDEN_ENABLED: bool = cfg!(any(
 /// The default color for text selection highlights
 const SELECTION_COLOR: Color = Color::from_rgb8(180, 213, 255);
 
+/// htmldesk patch: light text could not be read on the light highlight
+fn selection_color(text: Color) -> Color {
+    let [red, green, blue, _] = text.components;
+    match 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.5 {
+        true => Color::from_rgb8(38, 79, 135),
+        false => SELECTION_COLOR,
+    }
+}
+
 /// Pre-computed `Scene`s for each CustomWidget, keyed by `(document id, node id)`
 type CustomWidgetSceneMap = HashMap<(usize, NodeId), Scene>;
 

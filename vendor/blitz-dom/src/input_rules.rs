@@ -16,6 +16,8 @@ pub(crate) struct InputRules {
     pub readonly: bool,
     max_length: Option<usize>,
     pub number: Option<NumberRange>,
+    /// The only characters the field takes, if its type has a format.
+    allowed: Option<&'static str>,
 }
 
 #[derive(Clone, Copy)]
@@ -40,12 +42,26 @@ impl InputRules {
                 .filter(|step| *step > 0.0)
                 .unwrap_or(1.0),
         });
+        let allowed = match element.attr(local_name!("type")) {
+            Some("number") => Some(NUMBER_CHARS),
+            Some("color") => Some("#0123456789abcdefABCDEF"),
+            Some("date") => Some("0123456789-"),
+            Some("time") => Some("0123456789:"),
+            _ => None,
+        };
         InputRules {
+            allowed,
             readonly: element.has_attr(local_name!("readonly")),
             max_length: element
                 .attr(local_name!("maxlength"))
-                .filter(|_| number.is_none())
-                .and_then(|value| value.trim().parse().ok()),
+                .filter(|_| allowed.is_none())
+                .and_then(|value| value.trim().parse().ok())
+                .or(match element.attr(local_name!("type")) {
+                    Some("color") => Some(7),
+                    Some("date") => Some(10),
+                    Some("time") => Some(5),
+                    _ => None,
+                }),
             number,
         }
     }
@@ -69,8 +85,8 @@ impl InputRules {
         };
 
         let mut allowed = text.clone();
-        if self.number.is_some() {
-            allowed.retain(|c| NUMBER_CHARS.contains(c));
+        if let Some(chars) = self.allowed {
+            allowed.retain(|c| chars.contains(c));
         }
         if let Some(max) = self.max_length {
             let room = max.saturating_sub(value_len.saturating_sub(selected_len));

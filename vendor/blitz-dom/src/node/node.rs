@@ -1513,6 +1513,12 @@ impl Node {
         self.hit_inner(x, y, scale, &mut None)
     }
 
+    /// htmldesk patch
+    fn hides_hoisted(&self, child: NodeId, x: f32, y: f32) -> bool {
+        crate::hoisted_child_clip(self.tree(), self.id, child)
+            .is_some_and(|c| x < c.left || x >= c.right || y < c.top || y >= c.bottom)
+    }
+
     /// [`hit`](Self::hit), also resolving the innermost overlay scrollbar
     /// thumb under the point into `scrollbar` during the same descent (so
     /// thumb hit-testing shares the exact coordinate handling — transforms
@@ -1665,6 +1671,10 @@ impl Node {
                     let Some(child) = self.tree().get(hoisted_child.node_id) else {
                         continue;
                     };
+                    // htmldesk patch: not where a scroll box in between hides it
+                    if self.hides_hoisted(hoisted_child.node_id, x, y) {
+                        continue;
+                    }
                     let pos = hoisted_child.position(self.tree(), self.id);
                     let x = x - pos.x;
                     let y = y - pos.y;
@@ -1714,6 +1724,10 @@ impl Node {
                     let Some(child) = self.tree().get(hoisted_child.node_id) else {
                         continue;
                     };
+                    // htmldesk patch: not where a scroll box in between hides it
+                    if self.hides_hoisted(hoisted_child.node_id, x, y) {
+                        continue;
+                    }
                     let pos = hoisted_child.position(self.tree(), self.id);
                     let x = x - pos.x;
                     let y = y - pos.y;

@@ -44,7 +44,7 @@ window["size"].bind_setting("font_size")                # <input> and the settin
 | `settings.css_var(key, "--name", unit="")` | expose as a CSS variable |
 
 Without `set_app_id()` settings live only for the session. `settings["theme"]` exists by default.
-`bind_setting` works with text and number inputs, checkboxes and radios (Blitz has no `<select>` yet).
+`bind_setting` works with text, number and range inputs, checkboxes, radios and `<select>`.
 `EventType.SETTING_CHANGED` carries `e.key` and `e.value`. Templates can read `settings`.
 
 ## App identity

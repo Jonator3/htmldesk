@@ -26,7 +26,8 @@ its own view.
 | `inner_text`, `text_content` | text; setting replaces the children (escaped) |
 | `markdown` | source of an `<md>` element or `set_markdown()` content (`None` otherwise); assigning renders it, see [Markdown](markdown.md) |
 | `inner_html`, `outer_html` | HTML string; `inner_html` is parsed, `<iframe>` inside it is not loaded |
-| `value`, `checked` | form controls; setting changes what is shown |
+| `value`, `checked` | form controls; setting changes what is shown. For a `<select>` the value of the chosen option |
+| `selected_index`, `selected_values` | `<select>`: position of the chosen option (`-1`: none), and the values of all chosen ones |
 | `disabled` | disables a control (it no longer receives clicks); `False` does not enable a control inside a `<fieldset disabled>` |
 | `get_attribute`, `set_attribute`, `has_attribute`, `remove_attribute` | any attribute |
 | `tag_name` | upper-case tag name |
@@ -35,7 +36,7 @@ its own view.
 | `get_bounding_client_rect()` | position and size after layout |
 | `select_text(start, end=None)` | select a part of the text of an input or textarea and scroll it into view; positions count the characters of `value`, without `end` only the caret moves |
 | `scroll_top` | how far the content is scrolled (pixels); assign to scroll an `overflow: auto` element |
-| `bind_setting(key)` | keep an input and a [setting](themes-settings.md#settings) in sync |
+| `bind_setting(key)` | keep an input or select and a [setting](themes-settings.md#settings) in sync |
 
 ## Flags
 

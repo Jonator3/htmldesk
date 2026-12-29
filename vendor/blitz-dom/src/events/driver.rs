@@ -223,6 +223,16 @@ impl<'doc, Handler: EventHandler> EventDriver<'doc, Handler> {
     }
 
     fn dispatch_ui_event(&mut self, event: UiEventData, timestamp: Timestamp) {
+        // htmldesk patch: an open select list takes the input before the page does
+        let handled = self.doc.inner_mut().overlay_handles(&event, timestamp);
+        if handled {
+            self.flush_pending_events();
+            return;
+        }
+        if matches!(event, UiEventData::WindowBlur) {
+            self.doc.inner_mut().close_popup();
+        }
+
         if matches!(event, UiEventData::WindowFocus | UiEventData::WindowBlur) {
             self.doc
                 .inner_mut()

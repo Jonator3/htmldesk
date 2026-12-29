@@ -368,6 +368,11 @@ pub struct BaseDocument {
     pub(crate) hovered_scrollbar: Option<crate::node::ScrollbarRef>,
     /// The fade-out state of each scroll container whose overlay scrollbars are
     /// showing (it was scrolled, or the pointer left the thumb)
+    /// htmldesk patch: the open select list and tooltip, painted above the page
+    pub overlay: crate::controls::Overlay,
+    /// htmldesk patch: whether any moving GIF was loaded, and when the next frame was asked for
+    pub(crate) has_animated_images: bool,
+    pub(crate) image_wake: blitz_traits::time::Timestamp,
     pub(crate) scrollbar_activity: HashMap<NodeId, ScrollbarFade>,
     /// Whether and what kind of scroll animation is currently in progress
     pub(crate) scroll_animation: ScrollAnimationState,
@@ -634,6 +639,9 @@ impl BaseDocument {
             drag_mode: DragMode::None,
             pointer_captures: SmallVec::new(),
             hovered_scrollbar: None,
+            overlay: Default::default(),
+            has_animated_images: false,
+            image_wake: blitz_traits::time::Timestamp::ZERO,
             scrollbar_activity: HashMap::new(),
             scroll_animation: ScrollAnimationState::None,
             active_scroll_nodes: Vec::new(),
@@ -1426,6 +1434,7 @@ impl BaseDocument {
         let drag_references_node = match &self.drag_mode {
             DragMode::Panning(state) => state.target == node_id,
             DragMode::ScrollbarDrag(state) => state.scrollbar.node_id == node_id,
+            DragMode::Range { node_id: range, .. } => *range == node_id,
             DragMode::PendingSelection { .. }
             | DragMode::Selecting
             | DragMode::SelectionCancelled
@@ -1794,6 +1803,12 @@ impl BaseDocument {
             Resource::Image(_kind, width, height, image_data) => {
                 // Create the ImageData and cache it
                 let image = ImageData::Raster(RasterImageData::new(width, height, image_data));
+                self.apply_loaded_image(&res.request_url, res.request_id, image);
+            }
+            // htmldesk patch
+            Resource::Animation(_kind, raster) => {
+                self.has_animated_images = true;
+                let image = ImageData::Raster(raster);
                 self.apply_loaded_image(&res.request_url, res.request_id, image);
             }
             #[cfg(feature = "svg")]

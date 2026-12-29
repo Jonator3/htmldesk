@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::str::FromStr;
 
-use blitz_dom::{BaseDocument, LocalName, NodeId, QualName, local_name, ns};
+use blitz_dom::{BaseDocument, LocalName, NodeId, QualName, Range, local_name, ns};
 use blitz_traits::events::{DomEvent, DomEventData, DomEventKind, EventState};
 use blitz_traits::net::EntryValue;
 use keyboard_types::Modifiers;
@@ -286,6 +286,16 @@ impl PyElement {
                 let value: &str = current.as_ref();
                 return Some(value.to_string());
             }
+            if doc.is_select(self.node) {
+                let option = doc.selected_options(self.node).first().copied();
+                return Some(option.map(|id| doc.option_value(id)).unwrap_or_default());
+            }
+            if &*element.name.local == "option" {
+                return Some(doc.option_value(self.node));
+            }
+            if let Some(range) = Range::of(element) {
+                return Some(range.text());
+            }
             element.attr(local_name!("value")).map(|v| v.to_string())
         })
     }
@@ -294,6 +304,20 @@ impl PyElement {
     /// or the `value` attribute of any other element.
     #[setter]
     fn set_value(&self, value: &str) -> PyResult<()> {
+        let chose = self.write(|doc| {
+            if !doc.is_select(self.node) {
+                return false;
+            }
+            let option = doc
+                .select_options(self.node)
+                .into_iter()
+                .find(|&id| doc.option_value(id) == value);
+            doc.set_selected_options(self.node, option.as_slice());
+            true
+        })?;
+        if chose {
+            return Ok(());
+        }
         self.set_attribute("value", value)?;
         // A textarea that has not been laid out yet has no editor: its first text is its content
         let waiting_textarea = self.read(|doc| {
@@ -306,6 +330,52 @@ impl PyElement {
             self.set_text(value)?;
         }
         Ok(())
+    }
+
+    /// The position of the chosen option of a `<select>`, -1 if none is (`None` for other elements).
+    #[getter]
+    fn selected_index(&self) -> PyResult<Option<isize>> {
+        self.read(|doc| {
+            doc.is_select(self.node).then(|| {
+                let chosen = doc.selected_options(self.node).first().copied();
+                doc.select_options(self.node)
+                    .iter()
+                    .position(|&id| Some(id) == chosen)
+                    .map_or(-1, |at| at as isize)
+            })
+        })
+    }
+
+    #[setter]
+    fn set_selected_index(&self, index: isize) -> PyResult<()> {
+        let done = self.write(|doc| {
+            if !doc.is_select(self.node) {
+                return false;
+            }
+            let option = usize::try_from(index)
+                .ok()
+                .and_then(|at| doc.select_options(self.node).get(at).copied());
+            doc.set_selected_options(self.node, option.as_slice());
+            true
+        })?;
+        if done {
+            Ok(())
+        } else {
+            Err(PyTypeError::new_err("only a <select> has a selected_index"))
+        }
+    }
+
+    /// The values of all chosen options of a `<select>` (`None` for other elements).
+    #[getter]
+    fn selected_values(&self) -> PyResult<Option<Vec<String>>> {
+        self.read(|doc| {
+            doc.is_select(self.node).then(|| {
+                doc.selected_options(self.node)
+                    .into_iter()
+                    .map(|id| doc.option_value(id))
+                    .collect()
+            })
+        })
     }
 
     /// Whether a checkbox or radio button is checked (`None` for other elements).
@@ -1535,6 +1605,8 @@ enum FieldKind {
     Bool,
     /// `type=number` / `type=range`: a float.
     Number,
+    /// A `<select multiple>`: a list, however many options are chosen.
+    List,
 }
 
 fn scan_fields(
@@ -1546,6 +1618,14 @@ fn scan_fields(
     let Some(node) = doc.get_node(id) else {
         return;
     };
+    if let Some(element) = node.element_data()
+        && doc.is_multiple_select(id)
+        && let Some(name) = element
+            .attr(local_name!("name"))
+            .filter(|name| !name.is_empty())
+    {
+        kinds.insert(name.to_string(), FieldKind::List);
+    }
     if let Some(element) = node.element_data()
         && element.name.local == local_name!("input")
         && let Some(name) = element
@@ -1612,10 +1692,16 @@ fn build_form_data<'py>(
         let values = &groups[name];
         if kinds.get(name) == Some(&FieldKind::Bool) {
             dict.set_item(name, true)?;
-        } else if values.len() == 1 {
+        } else if values.len() == 1 && kinds.get(name) != Some(&FieldKind::List) {
             dict.set_item(name, &values[0])?;
         } else {
             dict.set_item(name, PyList::new(py, values)?)?;
+        }
+    }
+    // A list with nothing chosen has no entry; it shows up as `[]`
+    for (name, kind) in &kinds {
+        if *kind == FieldKind::List && !dict.contains(name)? {
+            dict.set_item(name, PyList::empty(py))?;
         }
     }
     // Unchecked checkboxes are not part of a submission; they show up as `False`.

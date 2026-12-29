@@ -44,6 +44,12 @@ textarea, select {
   background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
   padding: 4px 8px; caret-color: var(--fg);
 }
+select[multiple] option:checked { background: var(--accent); color: var(--accent-fg); }
+progress, meter { background: var(--hover); color: var(--accent); border-radius: 5px; }
+meter:-moz-meter-optimum { color: var(--success); }
+meter:-moz-meter-sub-optimum { color: var(--warning); }
+meter:-moz-meter-sub-sub-optimum { color: var(--danger); }
+input[type=range] { color: var(--accent); }
 input[type=submit], input[type=button], input[type=reset] {
   background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px;
 }

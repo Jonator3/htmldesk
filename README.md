@@ -107,7 +107,7 @@ tests/gui/run.sh                              # real windows in a virtual displa
 - Layout: `src/` Rust core (PyO3 extension `htmldesk._native`), `python/htmldesk/` Python package,
   `docs/`, `examples/`, `tests/`. `vendor/` holds patched copies of four crates (marked `htmldesk patch` in the
   source): three of Blitz (a present mode that does not lag on window resize; a scroll thumb for `<textarea>`, keyboard
-  use of controls, list markers, `<details>`, button labels, scrolled boxes and emptied elements; form field rules, placeholder and alt text), and `alsa-sys` (loads the system's sound library on first use).
+  use of controls, list markers, `<details>`, button labels, scrolled boxes and emptied elements; form field rules, placeholder and alt text; selects, sliders, bars, tooltips, captions and moving GIFs), and `alsa-sys` (loads the system's sound library on first use).
 - Type stubs for the native classes are in `python/htmldesk/_native.pyi`; the package ships `py.typed`.
 
 ### Commit messages

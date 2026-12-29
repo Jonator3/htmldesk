@@ -90,6 +90,16 @@ WORKS = {
     "placeholder": (("", "<input placeholder=x>"), ("", FIELD)),
     "alt": (("", "<img src=none.png alt=x>"), ("", "<img src=none.png>")),
     "read-only": css("input:read-only{background:red !important}", "", "<input readonly>"),
+    "select": element("<select><option>one</select>"),
+    "progress": element("<progress value=.5></progress>"),
+    "meter": element("<meter value=.5></meter>"),
+    "caption": (("", "<table><caption>c</caption><tr><td>a</table>"), ("", "<table><tr><td>a</table>")),
+    "range": element("<input type=range>"),
+    "range value": (("", "<input type=range value=10>"), ("", "<input type=range value=90>")),
+    "color field": (("", "<input type=color value='#ff0000'>"), ("", "<input type=color value='#0000ff'>")),
+    "date hint": (("", "<input type=date>"), ("", FIELD)),
+    "multiple select": element("<select multiple><option>one<option>two</select>"),
+    "meter pseudo class": css("meter:-moz-meter-optimum{background:red !important}", "", "<meter value=.5></meter>"),
 }
 
 MISSING = {
@@ -119,12 +129,8 @@ MISSING = {
     "first-letter": css("#t::first-letter{color:red}"),
     "first-line": css("#t::first-line{color:red}"),
     # elements and attributes
-    "select": element("<select><option>one</select>"),
-    "progress": element("<progress value=.5></progress>"),
-    "meter": element("<meter value=.5></meter>"),
     "video": element("<video width=60 height=30></video>"),
     "canvas": element("<canvas width=60 height=30></canvas>"),
-    "caption": (("", "<table><caption>c</caption><tr><td>a</table>"), ("", "<table><tr><td>a</table>")),
 }
 
 
