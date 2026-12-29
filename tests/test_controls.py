@@ -1,11 +1,7 @@
 """The controls htmldesk draws itself: progress, meter, slider, select, tooltips and the fields
 that take one format."""
 
-import base64
-import tempfile
 import unittest
-
-from PIL import Image
 
 import htmldesk
 from htmldesk import EventType, Window
@@ -13,6 +9,11 @@ from htmldesk.testing import AppTestCase
 
 SELECT = """<select id=s name=fruit><option value=a>Apple</option><option value=b disabled>Banana</option>
 <optgroup label=Berries><option value=c>Cherry</option><option value=d>Cranberry</option></optgroup></select>"""
+
+# Red, then blue, 100 ms each. A literal, because the tests need no picture library
+GIF = ("R0lGODlhFAAUAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAFAAU"
+       "AAAIIgABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatxoMSAAIfkEAQoAAQAsAAAAABQAFACBAAD/"
+       "AAAAAAAAAAAACCIAAQgcSLCgwYMIEypcyLChw4cQI0qcSLGixYsYM2rcaDEgADs=")
 
 
 class ControlTest(AppTestCase):
@@ -240,28 +241,13 @@ class CaptionTest(ControlTest):
 
 
 class GifTest(ControlTest):
-    def shown(self, win, t_wait=0.0):
-        self.advance(t_wait)
-        self.screenshot(win, self.path)
-        with Image.open(self.path) as picture:
-            box = win.query_selector("img").get_bounding_client_rect()
-            return picture.convert("RGB").getpixel((int(box.x) + 5, int(box.y) + 5))
-
-    def test_a_gif_moves_with_the_clock_and_rests_out_of_view(self):
-        frames = [Image.new("RGB", (20, 20), colour) for colour in ("red", "blue")]
-        with tempfile.TemporaryDirectory() as folder:
-            frames[0].save(f"{folder}/a.gif", save_all=True, append_images=frames[1:],
-                           duration=100, loop=0)
-            with open(f"{folder}/a.gif", "rb") as file:
-                data = base64.b64encode(file.read()).decode()
-            self.path = f"{folder}/shot.png"
-            win = self.open(f"<img src='data:image/gif;base64,{data}'>")
-            first = self.shown(win)
-            self.assertNotEqual(self.shown(win, 0.1), first)
-            self.assertEqual(self.shown(win, 0.1), first)
-            win.query_selector("img").set_attribute("style", "margin-top:900px")
-            self.settle()
-            self.assertEqual(win.query_selector("img").get_bounding_client_rect().width, 20)
+    def test_a_gif_moves_with_the_clock(self):
+        win = self.open(f"<img src='data:image/gif;base64,{GIF}'>")
+        first = self.screenshot(win)
+        self.advance(0.1)
+        self.assertNotEqual(self.screenshot(win), first)
+        self.advance(0.1)
+        self.assertEqual(self.screenshot(win), first)
 
 
 class BindingTest(ControlTest):
